@@ -38,7 +38,7 @@ The public leaderboard for AI coding tokens. Tokentracky reads the usage records
 <td width="33%" valign="top">
 
 **Private by default**<br/>
-Logs are read where they are, databases read-only. Nothing leaves your computer until you join, and then only aggregated usage and sync metadata: never prompts, code or project names.
+Logs are read where they are, databases read-only. Your usage stays on your computer until you join, and then only aggregated usage and sync metadata leave it: never prompts, code or project names.
 
 </td>
 <td width="33%" valign="top">
@@ -138,7 +138,7 @@ tokentracky open      # the dashboard of the Tokentracky running on this compute
 tokentracky doctor    # health check
 ```
 
-Both the app and the CLI read the usual folders of the tools they find as soon as they open, and any other folders you choose. Nothing leaves your computer until you join the leaderboard. Every command is in the [CLI guide](crates/cli/README.md).
+Both the app and the CLI read the usual folders of the tools they find as soon as they open, and any other folders you choose. Your usage data stays on your computer until you connect it to the leaderboard. Every command is in the [CLI guide](crates/cli/README.md).
 
 <details>
 <summary><b>Linux and Windows without Node</b></summary>
