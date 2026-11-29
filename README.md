@@ -25,7 +25,7 @@ The public leaderboard for AI coding tokens. Tokentracky reads the usage records
 
 <img src="docs/screenshots/app-hero.png" alt="The Tokentracky dashboard's Tokens page charting a month of usage by tool, with the menu-bar popover open over it showing today's tokens, cost, tool mix and streak" width="880" />
 
-<sub>The dashboard and the menu-bar popover. The app screenshots show synthetic local usage.</sub>
+<sub>The dashboard and the menu-bar popover, showing synthetic usage.</sub>
 
 </div>
 
@@ -38,7 +38,7 @@ The public leaderboard for AI coding tokens. Tokentracky reads the usage records
 <td width="33%" valign="top">
 
 **Private by default**<br/>
-Logs are read where they are, databases read-only. Nothing leaves your computer until you join, and then only token totals: never prompts, code or project names.
+Logs are read where they are, databases read-only. Nothing leaves your computer until you join, and then only aggregated usage and sync metadata: never prompts, code or project names.
 
 </td>
 <td width="33%" valign="top">
@@ -158,7 +158,7 @@ Download the CLI for your system from the [latest release](https://github.com/Au
 <tr>
 <td width="50%" valign="top">
 
-**Leaderboard.** Community totals, the tool split and the ranked list, inside the app.
+**Leaderboard.** The public board's community totals, tool split and rankings, inside the app.
 
 <img src="docs/screenshots/app-leaderboard.png" alt="The app's Leaderboard page: community total tokens, builders on the board, tool split, a cumulative chart and the rankings" />
 
@@ -210,7 +210,7 @@ flowchart LR
 - **One file it changes.** Collection is passive, with one exception: when Gemini CLI's `~/.gemini` folder exists, Tokentracky adds a `SessionEnd` hook to its `settings.json` (backing the file up first, and leaving a file it cannot read as plain JSON alone), so a finished session shows up within seconds rather than at the next five-minute refresh. `tokentracky uninstall` removes it.
 - **Every computer, one account.** Up to 10 active computers add to one account, and the same usage seen on two of them counts once.
 - **Fair play.** Uploads are checked against other members' totals as they arrive. A day far above everyone else's is hidden from public pages until a person reviews it; the member sees which days on their profile page. Only a person can ban an account.
-- **Updates itself.** Release builds check for updates shortly after launch and every six hours. **Update now** downloads, verifies and installs; **Restart now** when ready (on Windows the app closes to install the update); **Later** waits 24 hours for that version, across relaunches too. Development builds have updating disabled.
+- **Updates itself.** Release builds check for updates shortly after launch and every six hours. **Update now** downloads, verifies and installs (on Windows the app closes to install it); on macOS and Linux, **Restart now** when ready; **Later** waits 24 hours for that version, across relaunches too. Development builds have updating disabled.
 
 ## Privacy
 
@@ -220,7 +220,7 @@ flowchart LR
 | Token total and its split by type: input, output, cache read, cache write and reasoning | Project names and repository paths |
 | Estimated cost (empty when the price is unknown) | Session identifiers |
 | Operational revision/generation, collector UUID and sync-receipt fields | Usage-limit readings |
-| Token totals for the last 24 UTC hours, by tool | The one-hour cache-write split and service tier |
+| Token totals by tool for the last 24 whole UTC hours and the hour under way | The one-hour cache-write split and service tier |
 
 No project or session identities are included in the operational fields. Account creation alone publishes nothing; connecting a computer publishes all eligible history, with tool split, model mix and estimated cost, and deleting your account removes it all.
 
