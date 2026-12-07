@@ -25,6 +25,8 @@
     "packages/core/**/*.ts",
     "packages/town/**/*.ts",
     "packages/town/**/*.tsx",
+    "packages/wrapped/**/*.ts",
+    "packages/wrapped/**/*.tsx",
     "vitest.config.ts"
   ],
   "exclude": [

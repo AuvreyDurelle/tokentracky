@@ -6,6 +6,7 @@
   "workspaces": [
     "packages/core",
     "packages/town",
+    "packages/wrapped",
     "apps/web"
   ],
   "engines": {
