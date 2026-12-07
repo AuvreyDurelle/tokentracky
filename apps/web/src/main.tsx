@@ -15,6 +15,7 @@ import { TokensView } from './mac/TokensView';
 import { SettingsView } from './mac/SettingsView';
 import { Popover } from './mac/Popover';
 import { TownView } from './mac/TownView';
+import { WrappedView } from './mac/WrappedView';
 import { ClubView, ClubsView } from './mac/ClubsView';
 import { JoinPrompt, askToJoin } from './mac/JoinPrompt';
 import { MachineContext, machine, type Machine } from './mac/machine';
@@ -61,6 +62,7 @@ function App() {
   // Fetch again as soon as the five-minute cycle has run; new status re-renders every page with fresh totals.
   useRefreshReload(health ? localStatus : null, reloadLocal);
   // Each time the dashboard opens, a Mac that isn't linked is asked to join; Not now, or joining, closes it for this window.
+  // A Wrapped story opened from the popover plays first; the ask waits until it closes.
   useEffect(() => { if (health) setJoinPrompt((asked) => askToJoin(asked, health, localStatus)); }, [health, localStatus]);
 
   if (healthError && !health) return <main className="startup"><span className="brand-mark" /><h1>Tokentracky is unavailable</h1><Notice tone="error">Could not reach the server: {healthError}</Notice><p>Start the app or server, then reload this page.</p></main>;
@@ -70,7 +72,8 @@ function App() {
   const canJoin = !localStatus?.cloudLinked && !!health.cloudUrl;
   const leaderboard = () => navigate({ page: 'leaderboard' });
   // `/` is the leaderboard; the website's own pages exist only on the website.
-  const page: Route['page'] = route.page === 'home' ? 'leaderboard' : route.page === 'join' || route.page === 'wrapped' || route.page === 'vs' ? 'missing' : route.page;
+  // Your own Wrapped plays over the Tokens page.
+  const page: Route['page'] = route.page === 'home' ? 'leaderboard' : route.page === 'join' || route.page === 'wrapped' || route.page === 'vs' ? 'missing' : route.page === 'my-wrapped' ? 'tokens' : route.page;
   // The Mac app's own pages bring their layout (.m-page); the rest keep the site's column.
   const ported = (['leaderboard', 'profile', 'achievements', 'tokens', 'you', 'settings', 'popover', 'town', 'town-map', 'town-visit', 'clubs', 'club'] as const).some((mac) => mac === page);
   const body = <main className={ported ? undefined : 'page'}>
@@ -80,6 +83,7 @@ function App() {
       {page === 'achievements' && <AchievementsView api={api} me={me} revision={`${usageRevision(localStatus)}|${localStatus?.lastSyncAt ?? ''}`} />}
       {page === 'missing' && <div className="empty page-missing"><strong>This page does not exist</strong><button type="button" className="btn" onClick={leaderboard}>Go to the leaderboard</button></div>}
       {(page === 'you' || page === 'tokens') && <TokensView api={api} status={localStatus} />}
+      {route.page === 'my-wrapped' && <WrappedView key={route.period ?? ''} api={api} alias={me} site={health.cloudUrl} period={route.period} onClose={() => navigate({ page: 'tokens' })} />}
       {page === 'settings' && <SettingsView api={api} health={health} status={localStatus} refresh={refreshLocal} />}
       {page === 'popover' && <Popover api={api} status={localStatus} site={health.cloudUrl} />}
       {(page === 'town' || page === 'town-map' || page === 'town-visit') && <TownView api={api} route={route} me={me} go={navigate} />}
@@ -104,7 +108,7 @@ function App() {
       ]} />;
   // The pages sit in the Mac app's frame; the popover has none.
   return <MachineContext.Provider value={words}>{page === 'popover' ? body : <MacShell api={api} status={localStatus} me={me} page={page} path={routePath(route)} go={navigate} onPalette={() => setPalette(true)}>{body}
-    {joinPrompt && <JoinPrompt api={api} refresh={async () => { await refreshLocal(); setJoinPrompt(false); }} onClose={() => setJoinPrompt(false)} />}</MacShell>}{commands}</MachineContext.Provider>;
+    {joinPrompt && route.page !== 'my-wrapped' && <JoinPrompt api={api} refresh={async () => { await refreshLocal(); setJoinPrompt(false); }} onClose={() => setJoinPrompt(false)} />}</MacShell>}{commands}</MachineContext.Provider>;
 }
 
 const legalPage = legalPageAt(window.location.pathname);

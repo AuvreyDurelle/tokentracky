@@ -19,6 +19,7 @@ import type {
   UsageBreakdownRow,
   UsageSummary,
   UsageWindow,
+  Wrapped,
   ClubCategory,
   ClubChallenge,
   ClubCompare,
@@ -130,6 +131,8 @@ export class ApiClient {
   profileStats(alias: string) { return this.request<ProfileStats>(`/api/profiles/${encodeURIComponent(alias)}/stats`); }
   /** A profile's usage over a span of UTC days, for its usage chart. */
   profileUsage(alias: string, from: string, to: string) { return this.request<UsageWindow>(`/api/profiles/${encodeURIComponent(alias)}/usage?${query({ from, to })}`); }
+  /** A builder's month (`YYYY-MM`) or year (`YYYY`) on the leaderboard, for the community slide of their Wrapped story. */
+  wrapped(alias: string, period: string) { return this.request<Wrapped>(`/api/wrapped/${encodeURIComponent(alias)}/${encodeURIComponent(period)}`); }
   community() { return this.request<CommunityStats>('/api/community'); }
   leaderboardAround(alias: string, period: LeaderboardPeriod) { return this.request<LeaderboardNeighbours>(`/api/leaderboard/around/${encodeURIComponent(alias)}?${query({ period })}`); }
   achievementRarity() { return this.request<AchievementRarity>('/api/achievements/rarity'); }
@@ -205,7 +208,7 @@ export class ApiClient {
     }
   }
   setLaunchAtLogin(enabled: boolean) { return this.request<ShellState>('/api/shell/launch-at-login', { method: 'PUT', body: JSON.stringify({ enabled }) }); }
-  openDashboard(page: '/' | '/tokens' | '/achievements' | '/settings' | '/leaderboard' | '/clubs') { return this.request<void>('/api/shell/open-dashboard', { method: 'POST', body: JSON.stringify({ page }) }); }
+  openDashboard(page: '/' | '/tokens' | '/achievements' | '/settings' | '/leaderboard' | '/clubs' | '/wrapped') { return this.request<void>('/api/shell/open-dashboard', { method: 'POST', body: JSON.stringify({ page }) }); }
   checkForUpdates() { return this.request<ShellState>('/api/shell/check-updates', { method: 'POST' }); }
   gearMenu() { return this.request<void>('/api/shell/menu', { method: 'POST' }); }
   quitApp() { return this.request<void>('/api/shell/quit', { method: 'POST' }); }

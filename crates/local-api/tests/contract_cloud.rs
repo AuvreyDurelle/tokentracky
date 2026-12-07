@@ -346,6 +346,20 @@ async fn leaderboard_profile_and_profile_stats_proxies() {
         (Some("2026-11-01"), Some("2026-11-30"))
     );
 
+    // Relays a builder's month or year wrap, both segments escaped, for the community slide of the app's story.
+    let wrap = json!({"alias": "builder_1", "period": "2026", "rank": 3, "builders": 40, "tokens": 99});
+    stub.answer("GET /api/wrapped/builder_1/2026", Answer::json(wrap.clone()));
+    let reply = server.get("/api/wrapped/builder_1/2026").await;
+    assert_eq!(reply.status, 200);
+    assert_eq!(reply.json(), wrap);
+    let call = &stub.to("GET /api/wrapped/builder_1/2026")[0];
+    assert!(call.query.is_empty());
+    assert_eq!((call.header("cookie"), call.header("authorization")), (None, None));
+    stub.answer("GET /api/wrapped/x%20y/2026%2011", Answer::json(wrap.clone()));
+    assert_eq!(server.get("/api/wrapped/x%20y/2026%2011").await.json(), wrap);
+    stub.answer("GET /api/wrapped/nobody/2026", Answer::text(NOT_FOUND).with_status(404));
+    expect_error(&server.get("/api/wrapped/nobody/2026").await, 404, "CLOUD_UNAVAILABLE");
+
     // 404 CLOUD_UNAVAILABLE when the hosted service has no such page.
     stub.answer("GET /api/profiles/nobody", Answer::text(NOT_FOUND).with_status(404));
     expect_error(&server.get("/api/profiles/nobody").await, 404, "CLOUD_UNAVAILABLE");

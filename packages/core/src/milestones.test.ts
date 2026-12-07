@@ -27,6 +27,10 @@ describe('next milestone', () => {
   const reached = milestones(stats(10, 1.2e10, {veteran: 1}), '2026-11-16');
   it('shows one milestone the first time, counting the rest as seen', () => {
     expect(nextMilestone(reached, null)).toEqual({show: reached[0], seen: ['tokens-10000000000', 'badge-veteran-1']});
+    // Wrapped banners share the list; ids of theirs alone still count as the first time, and stay in it.
+    expect(nextMilestone(reached, ['wrap:2026:so-far'])).toEqual({show: reached[0], seen: ['wrap:2026:so-far', 'tokens-10000000000', 'badge-veteran-1']});
+    // An empty list was saved by a check that found nothing reached: not the first time, so nothing new is swallowed.
+    expect(nextMilestone(reached, [])).toEqual({show: reached[0], seen: []});
   });
   it('shows the first one not seen, then nothing once all are seen', () => {
     expect(nextMilestone(reached, ['week-10:2026-11-16']).show).toEqual(reached[1]);

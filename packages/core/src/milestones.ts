@@ -27,12 +27,13 @@ export function milestones(stats: Pick<ProfileStats, 'periods' | 'badges'>, week
 }
 
 /**
- * The milestone to show and the ids seen once it is: the first reached one not seen yet. Without anything seen yet
- * (`null`), everything reached counts as seen but the first, so a member who joins with a history sees one milestone,
- * not a backlog.
+ * The milestone to show and the ids seen once it is: the first reached one not seen yet. Without any milestone seen yet
+ * (`null`, or only the `wrap:` ids of Wrapped banners, which share the list), everything reached counts as seen but the
+ * first, so a member who joins with a history sees one milestone, not a backlog.
  */
 export function nextMilestone(reached: Milestone[], seen: readonly string[] | null): {show: Milestone | null; seen: string[]} {
-  const known = seen ?? reached.slice(1).map((milestone) => milestone.id);
+  const first = !seen || (seen.length > 0 && seen.every((id) => id.startsWith('wrap:')));
+  const known = first ? [...(seen ?? []), ...reached.slice(1).map((milestone) => milestone.id)] : seen;
   // A placing seen this week covers weaker ones: #1, then dropping to #2, is not news.
   const covered = (milestone: Milestone) => known.includes(milestone.id) || (milestone.kind === 'week' && known.some((id) => {
     const match = /^week-(\d+):(.+)$/.exec(id);

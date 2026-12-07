@@ -24,4 +24,12 @@ describe('routes', () => {
     expect(parseRoute('/c/night-shift/settings')).toEqual({ page: 'missing' });
     for (const route of [{ page: 'clubs', tab: 'mine' }, { page: 'clubs', tab: 'matchups' }, { page: 'club', slug: 'night-shift', tab: 'board' }, { page: 'club', slug: 'night-shift', tab: 'challenge' }] as const) expect(parseRoute(routePath(route))).toEqual(route);
   });
+  it('plays your own Wrapped at /wrapped, or a given month or year at /wrapped/:period, in the app', () => {
+    expect(parseRoute('/wrapped')).toEqual({ page: 'my-wrapped', period: null });
+    expect(parseRoute('/wrapped/2026')).toEqual({ page: 'my-wrapped', period: '2026' });
+    expect(parseRoute('/wrapped/2026-11/')).toEqual({ page: 'my-wrapped', period: '2026-11' });
+    for (const path of ['/wrapped/2026-13', '/wrapped/26', '/wrapped/token-wizard']) expect(parseRoute(path), path).toEqual({ page: 'missing' });
+    expect(routePath({ page: 'my-wrapped', period: null })).toBe('/wrapped');
+    expect(routePath({ page: 'my-wrapped', period: '2026-11' })).toBe('/wrapped/2026-11');
+  });
 });

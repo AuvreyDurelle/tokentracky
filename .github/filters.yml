@@ -2,6 +2,7 @@
 verify:
   - 'apps/web/**'
   - 'packages/**/*.{ts,js,mjs,json}'
+  - 'packages/wrapped/**'
   - 'fixtures/**/*.ts'
   - 'scripts/**'
   - 'packaging/**'
@@ -73,6 +74,7 @@ native-cli:
   - 'crates/**'
   - 'apps/web/**'
   - 'packages/core/**/*.{ts,json}'
+  - 'packages/wrapped/**'
   - 'tsconfig.json'
   - 'scripts/check-standalone-cli.py'
   - '.gitignore'

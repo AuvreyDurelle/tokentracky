@@ -37,7 +37,7 @@ const ROUTES: [(&str, &str); 19] = [
     ("HEAD", "/assets/contract.js"),
 ];
 /// Routes only the Rust server has, for the Mac app's pages (the TypeScript server is frozen).
-const RUST_ROUTES: [(&str, &str); 24] = [
+const RUST_ROUTES: [(&str, &str); 27] = [
     ("GET", "/api/community"),
     ("GET", "/api/leaderboard/around/someone"),
     ("GET", "/api/achievements/rarity"),
@@ -62,6 +62,9 @@ const RUST_ROUTES: [(&str, &str); 24] = [
     ("GET", "/clubs/league"),
     ("GET", "/c/night-shift"),
     ("GET", "/c/night-shift/challenge"),
+    ("GET", "/api/wrapped/someone/2026"),
+    ("GET", "/wrapped"),
+    ("GET", "/wrapped/2026-11"),
 ];
 
 fn sample(method: &'static str, path: &str) -> Init {
@@ -231,6 +234,9 @@ async fn serves_the_web_build_without_listing_or_escaping_it() {
         "/popover",
         "/town",
         "/town/map",
+        "/wrapped",
+        "/wrapped/2026",
+        "/wrapped/2026-11",
         "/u/Some-Builder",
         "/u/Some-Builder/town",
         "/?view=today",
