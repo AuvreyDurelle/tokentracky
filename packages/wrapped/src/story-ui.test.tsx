@@ -75,6 +75,12 @@ describe('the slides', () => {
     expect(text(html)).toContain('Your busiest day');
     expect(text(html)).toContain('Marathoner');
   });
+  it('gives each tool its share of the whole period, not of the five listed', () => {
+    const tools = (['claude', 'codex', 'cursor', 'gemini', 'opencode', 'cline'] as const).map((tool) => ({ tool, tokens: 100 }));
+    const html = text(renderToStaticMarkup(<Slide id="tools" story={{ ...appStory(), tokens: 600, tools }} />));
+    expect(html).toContain('Claude Code 100 17%');
+    expect(html).not.toContain('20%');
+  });
   it('gives the avatar the alias’s initials', () => {
     expect(initials('token-wizard')).toBe('tw');
     expect(initials('builder_1')).toBe('b1');

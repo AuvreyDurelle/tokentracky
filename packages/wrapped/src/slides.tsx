@@ -32,8 +32,9 @@ const Big = ({ text, max = 84, className = '' }: { text: string; max?: number; c
 const Feel = ({ slide, story, className = 'wr-mt10' }: { slide: SlideId; story: WrapStory; className?: string }) => { const line = feeling(slide, story); return line ? <div className={`wr-feel ${className}`}>{line}</div> : null; };
 const sparkle = (top: number, left: number, size: number, color?: string, opacity?: number) => ({ top, left, '--s': `${size}px`, ...(color ? { '--sc': color } : {}), ...(opacity ? { '--o': opacity } : {}) }) as CSSProperties;
 
-function Ranked({ rows, colors }: { rows: Array<{ name: string; tokens: number }>; colors?: string[] }) {
-  const max = rows[0]?.tokens ?? 0, total = rows.reduce((sum, row) => sum + row.tokens, 0);
+/** Ranked rows with bars; with `colors`, each row's share of `total`, the whole period, not just the rows shown. */
+function Ranked({ rows, colors, total = 0 }: { rows: Array<{ name: string; tokens: number }>; colors?: string[]; total?: number }) {
+  const max = rows[0]?.tokens ?? 0;
   return <div className="wr-rank">{rows.map((row, index) => <div key={row.name} className={`wr-rk${colors ? '' : ' np'}`}>
     <span className="n">{index + 1}</span>
     <span className="nm">{colors && <i className="wr-dot" style={{ background: colors[index] }} />}<span>{row.name}</span></span>
@@ -244,7 +245,7 @@ export function Slide({ id, story, progress = null, finale = null }: { id: Slide
         <div className="wr-lead wr-mt4">{compact(lead.tokens)} tokens · <span className="wr-accent">{percent(lead.tokens, story.tokens)}</span></div>
         <Feel slide="tools" story={story} />
         <div className="wr-sp" />
-        <Ranked rows={tools.map((tool) => ({ name: toolName(tool.tool), tokens: tool.tokens }))} colors={tools.map((tool) => TOOL_COLORS[tool.tool] ?? '#a3a6f7')} />
+        <Ranked rows={tools.map((tool) => ({ name: toolName(tool.tool), tokens: tool.tokens }))} colors={tools.map((tool) => TOOL_COLORS[tool.tool] ?? '#a3a6f7')} total={story.tokens} />
       </div>);
     }
     case 'models': {
