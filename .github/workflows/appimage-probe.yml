@@ -1,0 +1,43 @@
+# TEMPORARY: bundle the Linux AppImage on the release's runner with linuxdeploy's own output (drop before merge).
+name: AppImage probe
+on:
+  push:
+    branches: [fix/appimage-runtime]
+permissions: {}
+jobs:
+  appimage:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
+        with:
+          toolchain: '1.99.0'
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - run: npm ci
+      - name: Install the pinned prebuilt Tauri CLI
+        run: |
+          curl --fail --location --silent --show-error --retry 3 \
+            "https://github.com/tauri-apps/tauri/releases/download/tauri-cli-v2.11.5/cargo-tauri-x86_64-unknown-linux-gnu.tgz" --output cli.tgz
+          echo "e75e2a1e8d3bceba327a10640a08b0bfef6d7559e8e13274629189001f2fce08  cli.tgz" | sha256sum --check
+          mkdir -p tauri-cli "$HOME/.cargo/bin" && tar -xzf cli.tgz -C tauri-cli && install -m 755 tauri-cli/cargo-tauri "$HOME/.cargo/bin/"
+          rm -rf cli.tgz tauri-cli
+      - run: npm run build --workspace=@tokentracky/web
+      - name: Bundle the AppImage, printing linuxdeploy's output
+        run: |
+          cd apps/mac
+          cargo tauri build --verbose --target x86_64-unknown-linux-gnu --bundles appimage -- --locked
