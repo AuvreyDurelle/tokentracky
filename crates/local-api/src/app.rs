@@ -62,7 +62,7 @@ const CLUBS_NOT_LINKED: LocalError = LocalError::new(
 const CLUBS_UNAVAILABLE: LocalError = LocalError::new(502, "CLOUD_UNAVAILABLE", "Clubs could not be reached.");
 /// Pages the web app renders at their own addresses (`SPA_PAGES`; the website's `vercel.json`, in tokentracky-web,
 /// rewrites the first six). The rest are the Mac app's local-only pages and are not in that file.
-const SPA_PAGES: [&str; 13] = [
+const SPA_PAGES: [&str; 14] = [
     "/privacy",
     "/terms",
     "/support",
@@ -76,6 +76,7 @@ const SPA_PAGES: [&str; 13] = [
     "/town",
     "/town/map",
     "/clubs",
+    "/wrapped",
 ];
 
 /// Everything the routes share. Cheap to clone.
@@ -178,6 +179,7 @@ pub fn base_router(
         .route("/api/profiles/{alias}", get(profile))
         .route("/api/profiles/{alias}/stats", get(profile_stats))
         .route("/api/profiles/{alias}/usage", get(profile_usage))
+        .route("/api/wrapped/{alias}/{period}", get(wrapped))
         // For the Mac app's pages.
         .route("/api/community", get(community))
         .route("/api/leaderboard/around/{alias}", get(neighbours))
@@ -218,6 +220,8 @@ pub fn base_router(
         .route("/clubs/{page}", get(page(root.clone())))
         .route("/c/{slug}", get(page(root.clone())))
         .route("/c/{slug}/{tab}", get(page(root.clone())))
+        // A month or year of your own Wrapped story; the web app shows its own not-found state for other periods.
+        .route("/wrapped/{period}", get(page(root.clone())))
         .route(
             "/assets/{*path}",
             get(move |Path(path): Path<String>, request: Request| asset(root.clone(), path, request)),
@@ -310,6 +314,16 @@ async fn profile_usage(
     uri: Uri,
 ) -> Result<Response, LocalError> {
     profile_page(&state, &alias, "/usage", uri.query()).await
+}
+
+/// A builder's month or year wrap, for the community slide of the app's story.
+async fn wrapped(
+    State(state): State<LocalState>,
+    Path((alias, period)): Path<(String, String)>,
+    uri: Uri,
+) -> Result<Response, LocalError> {
+    let path = format!("/api/wrapped/{}/{}", alias_segment(&alias)?, alias_segment(&period)?);
+    proxy(&state, &path, uri.query()).await
 }
 
 /// Relays `/api/profiles/:alias` followed by `page`.
