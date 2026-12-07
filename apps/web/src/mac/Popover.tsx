@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { heatLevels, type HourBreakdownRow, type MenuOverview, type MyClub, type ProfileStats, type SessionSummary, type UsageSummary } from '@tokentracky/core';
+import { heatLevels, wrapRange, type HourBreakdownRow, type MenuOverview, type MyClub, type ProfileStats, type SessionSummary, type UsageSummary } from '@tokentracky/core';
 import { ClubMark } from '../ClubMark';
 import type { ApiClient, LocalStatus } from '../api';
 import { errorText, formatCompact, formatCost, formatExact, formatShare, shortDay, timeAgo, toolLabel } from '../format';
@@ -10,6 +10,9 @@ import { ShareMenu } from './ShareMenu';
 import { MilestoneBanner, type SeenStore } from '../Milestone';
 import { ICONS } from './icons';
 import { changeVsPrevious } from './insights';
+import { WrapBanner } from './WrapEntry';
+import { wrapOffer } from './wrap-model';
+import { readyWrap } from '@tokentracky/wrapped';
 import './personal.css';
 
 /** The days the popover's summary covers: its 7-week grid. */
@@ -63,6 +66,8 @@ export function Popover({ api, status, site }: { api: ApiClient; status: LocalSt
   const [reloads, setReloads] = useState(0);
   const [stats, setStats] = useState<ProfileStats | null>(null);
   const [clubs, setClubs] = useState<MyClub[] | null>(null);
+  // The wrap ready today, offered once; undefined while deciding, so the milestone banner never races it for the ids seen.
+  const [wrap, setWrap] = useState<string | null | undefined>(undefined);
   // The popover's window is private and closes for good, so the ids shown are kept by the app.
   const seenStore = useMemo<SeenStore>(() => ({ read: () => api.milestonesSeen().then((value) => value.seen), write: (seen) => api.setMilestonesSeen(seen) }), [api]);
   const today = utcToday();
@@ -87,6 +92,18 @@ export function Popover({ api, status, site }: { api: ApiClient; status: LocalSt
       .catch((value: unknown) => { if (live) setError(errorText(value)); });
     return () => { live = false; };
   }, [api, today, revision, reloads]);
+  useEffect(() => {
+    let live = true;
+    const range = wrapRange(readyWrap(today), today)!;
+    Promise.all([api.milestonesSeen(), api.localSummary({ from: range.from, to: range.to })]).then(([{ seen }, summary]) => {
+      if (!live) return;
+      const offer = wrapOffer(today, summary.tokens, seen);
+      // Shown once: it counts as seen as it appears.
+      if (offer) void api.setMilestonesSeen([...(seen ?? []), offer.id]).catch(() => {});
+      setWrap(offer?.period ?? null);
+    }, () => { if (live) setWrap(null); });
+    return () => { live = false; };
+  }, [api, today]);
   // The published profile, through the app, for the milestone banner; it waits for the alias and is read again each cycle
   // and on Refresh now.
   const alias = status?.alias ?? null;
@@ -109,7 +126,8 @@ export function Popover({ api, status, site }: { api: ApiClient; status: LocalSt
   };
   const fail = (action: () => Promise<unknown>) => () => { action().catch((value: unknown) => setError(errorText(value))); };
   return <PopoverPanel overview={overview} recent={recent} month={month} sessions={sessions} hours={hours} yesterday={yesterday} status={status} today={today} now={Date.now()} busy={busy} error={error} site={site}
-    milestone={stats && site ? <MilestoneBanner stats={stats} site={site} mac store={seenStore} /> : null}
+    milestone={wrap ? <WrapBanner period={wrap} today={today} onPlay={fail(async () => { await api.openDashboard('/wrapped'); setWrap(null); })} onDismiss={() => setWrap(null)} />
+      : wrap === null && stats && site ? <MilestoneBanner stats={stats} site={site} mac store={seenStore} /> : null}
     clubs={clubs} onClubs={fail(() => api.openDashboard('/clubs'))}
     onGear={fail(() => api.gearMenu())} onOpen={fail(() => api.openDashboard('/'))} onSessions={fail(() => api.openDashboard('/tokens'))}
     onRefresh={() => void act('refresh', async () => { await api.refresh(); setReloads((value) => value + 1); })}

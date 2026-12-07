@@ -13,6 +13,7 @@ import { useMachine } from './machine';
 import { ICONS } from './icons';
 import { busiestHour, busiestWeekdayUtc, changeVsPrevious, dailyByModel, dailyByTool, favouriteModel, longestSession, mostExpensiveDay, trendingModel } from './insights';
 import { ToolbarActions } from './Shell';
+import { WrapPicker } from './WrapEntry';
 import { OverviewStrip, StackedAreaChart, type ChartSeries } from './StackedAreaChart';
 import { bestWeek, cachePerDay, costPerMillion, kindSeries, modelMix, paceToday, projectName, projectSeries, sessionLengths, tokensSpan, weekdayHourStats, weekly, type TokensPeriod, type TokensSpan } from './tokens-model';
 import './personal.css';
@@ -150,13 +151,13 @@ export function TokensView({ api, status }: { api: ApiClient; status: LocalStatu
   if (drill) return <DayView api={api} day={drill} tool={tool} back={span?.title.split(' · ')[0] ?? 'Last 24 hours'} onBack={() => setDrill(null)} onStep={(days) => setDrill(addDays(drill, days))} />;
   return <TokensPage data={data} year={year} status={status} range={range} period={period} span={span} metric={metric} tool={tool} grain={grain} custom={custom !== null} error={error}
     onMetric={setMetric} onPeriod={setPeriod} onStep={(delta) => setBack(Math.max(0, back + delta))} onCustom={(value) => { setCustom(value); if (value) { setPeriodState('week'); setGrain('day'); } }} onTool={setTool} onGrain={setGrain}
-    onDrill={setDrill} onExport={() => { downloadCsv(api, range, tool).catch((value: unknown) => setError(errorText(value))); }} />;
+    onDrill={setDrill} onExport={() => { downloadCsv(api, range, tool).catch((value: unknown) => setError(errorText(value))); }} wrapped={<WrapPicker api={api} />} />;
 }
 
-export function TokensPage({ data: loaded, year, status, range, period, span, metric, tool, grain, custom = false, error, onMetric, onPeriod, onStep, onCustom, onTool, onGrain, onDrill, onExport }: {
+export function TokensPage({ data: loaded, year, status, range, period, span, metric, tool, grain, custom = false, error, onMetric, onPeriod, onStep, onCustom, onTool, onGrain, onDrill, onExport, wrapped = null }: {
   data: TokensData | null; year: UsageSummary | null; status: LocalStatus | null; range: DayRange | HourWindow; period: Period; span: TokensSpan | null; metric: Metric; tool: 'all' | ToolId; grain: Grain; custom?: boolean; error: string | null;
   onMetric: (metric: Metric) => void; onPeriod: (period: Period) => void; onStep: (delta: number) => void; onCustom: (range: { from: string; to: string } | null) => void; onTool: (tool: 'all' | ToolId) => void;
-  onGrain: (grain: Grain) => void; onDrill: (day: string) => void; onExport: () => void;
+  onGrain: (grain: Grain) => void; onDrill: (day: string) => void; onExport: () => void; wrapped?: ReactNode;
 }) {
   const { name } = useMachine();
   const [picking, setPicking] = useState(false);
@@ -169,6 +170,7 @@ export function TokensPage({ data: loaded, year, status, range, period, span, me
   const phrase = `${spanPhrase(period, span)}${tool === 'all' ? '' : ` · ${toolLabel(tool)}`}`;
   return <div className="m-page tk-page">
     <ToolbarActions>
+      {wrapped}
       <Seg label="Period" value={period} options={PERIODS} onChange={onPeriod} />
       <div className="tk-step" role="group" aria-label="Step through periods">
         <button type="button" aria-label="Earlier" disabled={!span?.canBack} onClick={() => onStep(1)}>{ICONS.chevronLeft}</button>

@@ -3,7 +3,7 @@ import { ALIAS_PATTERN, CLUB_SLUG_PATTERN } from '@tokentracky/core';
 
 /** Shareable addresses. `/` and `/leaderboard` both show the leaderboard; `/join` explains how to get on it. */
 export type Route = { page: 'home' } | { page: 'leaderboard' } | { page: 'join' } | { page: 'you' } | { page: (typeof MAC_PAGES)[number] } | { page: 'profile'; alias: string } | { page: 'wrapped'; alias: string; period: string } | { page: 'vs'; a: string; b: string }
-  | { page: 'town' } | { page: 'town-map' } | { page: 'town-visit'; alias: string } | { page: 'missing' }
+  | { page: 'town' } | { page: 'town-map' } | { page: 'town-visit'; alias: string } | { page: 'missing' } | { page: 'my-wrapped'; period: string | null }
   | { page: 'clubs'; tab: ClubsTab } | { page: 'club'; slug: string; tab: ClubTab };
 /** The Clubs pages: `/clubs`, `/clubs/discover`, `/clubs/league` and `/clubs/matchups`. */
 export type ClubsTab = 'mine' | 'discover' | 'league' | 'matchups';
@@ -34,6 +34,10 @@ export function parseRoute(pathname: string): Route {
     if (!CLUB_SLUG_PATTERN.test(slug) || (club[2] !== undefined && !CLUB_TABS.includes(club[2] as ClubTab))) return { page: 'missing' };
     return { page: 'club', slug, tab: (club[2] as ClubTab | undefined) ?? 'board' };
   }
+  // Your own Wrapped story in the app: the one ready now, or a month (`YYYY-MM`) or year (`YYYY`).
+  if (path === '/wrapped') return { page: 'my-wrapped', period: null };
+  const mine = /^\/wrapped\/(\d{4}(?:-(?:0[1-9]|1[0-2]))?)$/.exec(path);
+  if (mine) return { page: 'my-wrapped', period: mine[1]! };
   const mac = MAC_PAGES.find((name) => path === `/${name}`);
   if (mac) return { page: mac };
   const profile = /^\/u\/([^/]+)$/.exec(path);
@@ -52,6 +56,7 @@ export function routePath(route: Route): string {
   if (route.page === 'clubs') return route.tab === 'mine' ? '/clubs' : `/clubs/${route.tab}`;
   if (route.page === 'club') return route.tab === 'board' ? `/c/${route.slug}` : `/c/${route.slug}/${route.tab}`;
   if (route.page === 'town-visit') return `/u/${route.alias}/town`;
+  if (route.page === 'my-wrapped') return route.period ? `/wrapped/${route.period}` : '/wrapped';
   return route.page === 'home' || route.page === 'missing' ? '/' : route.page === 'profile' ? `/u/${route.alias}` : route.page === 'wrapped' ? `/wrapped/${route.alias}/${route.period}` : route.page === 'vs' ? `/vs/${route.a}/${route.b}` : `/${route.page}`;
 }
 

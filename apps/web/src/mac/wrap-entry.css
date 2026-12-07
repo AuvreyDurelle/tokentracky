@@ -1,0 +1,35 @@
+/* The ways into Wrapped: the Tokens page's button and period picker, and the popover's once-only banner. */
+
+/* An indigo button inside an aurora rim. */
+.mac .m-btn.wbtn { flex: none; padding: 0 10px; color: #fff; border: 1px solid transparent;
+  background: linear-gradient(#5b5fc7, #5b5fc7) padding-box, linear-gradient(110deg, #22d3ee, #a78bfa 40%, #f472b6 70%, #fbbf24) border-box;
+  box-shadow: -6px 0 18px -6px rgba(34, 211, 238, .55), 6px 0 18px -6px rgba(244, 114, 182, .55), 0 0 14px rgba(91, 95, 199, .4), inset 0 1px 0 rgba(255, 255, 255, .2); }
+.mac .m-btn.wbtn:hover:not(:disabled) { background: linear-gradient(#6569d6, #6569d6) padding-box, linear-gradient(110deg, #22d3ee, #a78bfa 40%, #f472b6 70%, #fbbf24) border-box; color: #fff; }
+.mac .m-btn.wbtn[aria-expanded="true"] { box-shadow: 0 0 0 3px rgba(139, 142, 240, .3), -6px 0 20px -6px rgba(34, 211, 238, .7), 6px 0 20px -6px rgba(244, 114, 182, .7), 0 0 18px rgba(91, 95, 199, .55); }
+.wpick { position: relative; }
+.wpick-menu { position: absolute; top: calc(100% + 8px); left: 0; z-index: 50; width: 290px; max-height: 420px; overflow-y: auto; padding: 6px; border-radius: 12px;
+  background: #1c1c24; color: #ededef; box-shadow: 0 0 0 1px rgba(255, 255, 255, .09), 0 28px 60px -12px rgba(0, 0, 0, .7); font-size: 13px; font-weight: 500; }
+.wpick-h { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: #8a8a94; padding: 8px 10px 6px; font-weight: 600; }
+.wpick-item { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid transparent; border-radius: 8px;
+  background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.wpick-item:hover, .wpick-item:focus-visible { background: rgba(255, 255, 255, .05); outline: none; }
+.wpick-item small { display: block; font-size: 11px; color: #9a9aa4; margin-top: 1px; }
+.wpick-item .v { color: #a9abc9; font-variant-numeric: tabular-nums; font-size: 12.5px; }
+.wpick-item.lead { background: linear-gradient(90deg, #33356e, #362c5c 55%, #3b2a4a) padding-box, linear-gradient(90deg, rgba(34, 211, 238, .65), rgba(139, 142, 240, .75) 40%, rgba(236, 72, 153, .65) 75%, rgba(251, 191, 36, .55)) border-box;
+  box-shadow: 0 0 18px -6px rgba(139, 92, 246, .6); }
+.wpick-item.lead b { color: #fff; } .wpick-item.lead .v { color: #fff; }
+.wpick-sep { height: 1px; background: rgba(255, 255, 255, .07); margin: 5px 4px; }
+.wpick-empty { padding: 8px 10px 10px; color: #9a9aa4; font-size: 12px; }
+
+/* The popover's banner: aurora inside, a gradient rim outside. */
+.po-wrap { position: relative; margin: 10px 16px 0; padding: 12px; border-radius: 11px; overflow: hidden; isolation: isolate; color: #ededef; border: 1px solid transparent;
+  background: linear-gradient(#0e0e13, #0e0e13) padding-box, linear-gradient(120deg, rgba(34, 211, 238, .75), rgba(139, 142, 240, .85) 35%, rgba(217, 70, 239, .75) 70%, rgba(251, 191, 36, .65)) border-box;
+  box-shadow: 0 0 24px -6px rgba(139, 92, 246, .55); }
+.po-wrap::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(70% 120% at 100% 0%, rgba(91, 95, 199, .72), rgba(91, 95, 199, .15) 50%, rgba(91, 95, 199, 0) 80%),
+  radial-gradient(50% 90% at 0% 100%, rgba(34, 211, 238, .24), rgba(34, 211, 238, 0) 70%), radial-gradient(45% 80% at 72% 110%, rgba(217, 70, 239, .24), rgba(217, 70, 239, 0) 70%); background-blend-mode: screen; }
+.po-wrap-rib { display: inline-block; background: #5b5fc7; color: #fff; font-size: 8px; font-weight: 600; letter-spacing: .16em; padding: 3px 8px; border-radius: 99px; box-shadow: 0 0 14px rgba(91, 95, 199, .7); }
+.po-wrap-x { position: absolute; top: 8px; right: 8px; width: 22px; height: 22px; border: 0; border-radius: 50%; display: grid; place-items: center; color: #a9abc9; background: rgba(255, 255, 255, .06); cursor: pointer; font-size: 14px; line-height: 1; }
+.po-wrap b { display: block; font-size: 17px; font-weight: 600; letter-spacing: -.03em; margin-top: 9px; color: #fff; }
+.po-wrap span.sub { display: block; font-size: 11.5px; color: #b3b4d6; margin-top: 2px; }
+.po-wrap-play { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 7px 13px; border: 0; border-radius: 9px; background: #5b5fc7; color: #fff; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
+  box-shadow: 0 0 18px rgba(91, 95, 199, .6), inset 0 1px 0 rgba(255, 255, 255, .22); }
