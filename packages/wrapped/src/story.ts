@@ -96,6 +96,8 @@ export interface Persona {
   stat: string;
   /** One line of feeling. */
   line: string;
+  /** The share behind it, 0 to 1, when it is one. */
+  share?: number;
 }
 
 /** Who the period says you are: the first rule that fits. Hours exist only in the app, so the website picks from the rest. */
@@ -105,21 +107,21 @@ export function persona(story: WrapStory): Persona {
   if (hours) {
     const total = sum(hours);
     const night = sum(hours.filter((_, hour) => hour >= 22 || hour < 4));
-    if (night / total >= 0.3) return { id: 'night-owl', name: 'Night Owl', stat: `${percent(night, total)} of your tokens after 10pm`, line: '“Most people log off at 10pm. You log on.”' };
+    if (night / total >= 0.3) return { id: 'night-owl', name: 'Night Owl', stat: `${percent(night, total)} of your tokens after 10pm`, line: '“Most people log off at 10pm. You log on.”', share: night / total };
     const morning = sum(hours.slice(5, 9));
-    if (morning / total >= 0.2) return { id: 'early-bird', name: 'Early Bird', stat: `${percent(morning, total)} of your tokens before 9am`, line: '“First coffee, first commit.”' };
+    if (morning / total >= 0.2) return { id: 'early-bird', name: 'Early Bird', stat: `${percent(morning, total)} of your tokens before 9am`, line: '“First coffee, first commit.”', share: morning / total };
   }
   const streak = known.streak?.days ?? 0;
   if (streak >= 7 && streak >= Math.min(30, Math.ceil(known.days / 2))) return { id: 'marathoner', name: 'Marathoner', stat: `a ${streak}-day streak`, line: '“Some people sprint. You just didn’t stop.”' };
   const weekend = known.weekdays[5]! + known.weekdays[6]!;
-  if (story.tokens > 0 && weekend / story.tokens >= 0.4) return { id: 'weekend-warrior', name: 'Weekend Warrior', stat: `${percent(weekend, story.tokens)} of your tokens on weekends`, line: '“Weekdays are for meetings. Weekends are for shipping.”' };
-  if (known.bestDay && known.activeDays >= 3 && known.bestDay.tokens / story.tokens >= 0.15) return { id: 'sprinter', name: 'Sprinter', stat: `${percent(known.bestDay.tokens, story.tokens)} of your tokens in one day`, line: '“When it’s on, it’s on.”' };
+  if (story.tokens > 0 && weekend / story.tokens >= 0.4) return { id: 'weekend-warrior', name: 'Weekend Warrior', stat: `${percent(weekend, story.tokens)} of your tokens on weekends`, line: '“Weekdays are for meetings. Weekends are for shipping.”', share: weekend / story.tokens };
+  if (known.bestDay && known.activeDays >= 3 && known.bestDay.tokens / story.tokens >= 0.15) return { id: 'sprinter', name: 'Sprinter', stat: `${percent(known.bestDay.tokens, story.tokens)} of your tokens in one day`, line: '“When it’s on, it’s on.”', share: known.bestDay.tokens / story.tokens };
   const models = story.models ?? [];
   const modelTotal = sum(models.map((model) => model.tokens));
   if (modelTotal > 0) {
     const regular = models.filter((model) => model.tokens / modelTotal >= 0.05).length;
     if (regular >= 4) return { id: 'model-hopper', name: 'Model Hopper', stat: `${regular} models in regular rotation`, line: '“Right model, right job.”' };
-    if (models[0]!.tokens / modelTotal >= 0.8) return { id: 'loyalist', name: 'Loyalist', stat: `${percent(models[0]!.tokens, modelTotal)} on ${models[0]!.model}`, line: '“You found the one.”' };
+    if (models[0]!.tokens / modelTotal >= 0.8) return { id: 'loyalist', name: 'Loyalist', stat: `${percent(models[0]!.tokens, modelTotal)} on ${models[0]!.model}`, line: '“You found the one.”', share: models[0]!.tokens / modelTotal };
   }
   return { id: 'steady', name: 'Steady Hand', stat: `${exact(known.activeDays)} active days`, line: '“No drama. Just progress.”' };
 }
