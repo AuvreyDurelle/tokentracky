@@ -10,6 +10,9 @@
 .wr *, .wr *::before, .wr *::after { box-sizing: border-box; }
 
 /* ---------- overlay and stage ---------- */
+dialog.wr-overlay { margin: 0; padding: 0; border: 0; width: 100vw; height: 100vh; max-width: none; max-height: none; }
+dialog.wr-overlay::backdrop { background: transparent; }
+dialog.wr-overlay:not([open]) { display: none; }
 .wr-overlay { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; outline: none;
   background: radial-gradient(520px 560px at 50% 42%, rgba(var(--c1), .26), rgba(var(--c1), 0) 70%), radial-gradient(460px 380px at 50% 86%, rgba(var(--c2), .16), rgba(var(--c2), 0) 70%), rgba(7, 7, 10, .72);
   -webkit-backdrop-filter: blur(10px) saturate(.9); backdrop-filter: blur(10px) saturate(.9); color: #ededef; }

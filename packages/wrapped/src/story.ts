@@ -116,9 +116,10 @@ export function persona(story: WrapStory): Persona {
   const weekend = known.weekdays[5]! + known.weekdays[6]!;
   if (story.tokens > 0 && weekend / story.tokens >= 0.4) return { id: 'weekend-warrior', name: 'Weekend Warrior', stat: `${percent(weekend, story.tokens)} of your tokens on weekends`, line: '“Weekdays are for meetings. Weekends are for shipping.”', share: weekend / story.tokens };
   if (known.bestDay && known.activeDays >= 3 && known.bestDay.tokens / story.tokens >= 0.15) return { id: 'sprinter', name: 'Sprinter', stat: `${percent(known.bestDay.tokens, story.tokens)} of your tokens in one day`, line: '“When it’s on, it’s on.”', share: known.bestDay.tokens / story.tokens };
+  // Shares of the whole period: the list holds only the five largest models.
   const models = story.models ?? [];
-  const modelTotal = sum(models.map((model) => model.tokens));
-  if (modelTotal > 0) {
+  const modelTotal = story.tokens;
+  if (modelTotal > 0 && models.length) {
     const regular = models.filter((model) => model.tokens / modelTotal >= 0.05).length;
     if (regular >= 4) return { id: 'model-hopper', name: 'Model Hopper', stat: `${regular} models in regular rotation`, line: '“Right model, right job.”' };
     if (models[0]!.tokens / modelTotal >= 0.8) return { id: 'loyalist', name: 'Loyalist', stat: `${percent(models[0]!.tokens, modelTotal)} on ${models[0]!.model}`, line: '“You found the one.”', share: models[0]!.tokens / modelTotal };

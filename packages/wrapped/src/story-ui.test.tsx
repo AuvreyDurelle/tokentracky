@@ -8,11 +8,11 @@ import { slidesFor } from './story.ts';
 const text = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, '’').replace(/\s+/g, ' ').trim();
 
 describe('moving through the story', () => {
-  it('steps forward with → and Space, back with ←, and closes with Esc', () => {
+  it('steps forward with → and Space and back with ←, leaving Esc to the dialog', () => {
     expect(step(0, 5, 'ArrowRight')).toBe(1);
     expect(step(2, 5, ' ')).toBe(3);
     expect(step(2, 5, 'ArrowLeft')).toBe(1);
-    expect(step(2, 5, 'Escape')).toBe('close');
+    expect(step(2, 5, 'Escape')).toBeNull();
     expect(step(2, 5, 'a')).toBeNull();
   });
   it('waits on the last slide and the first', () => {
@@ -22,10 +22,10 @@ describe('moving through the story', () => {
 });
 
 describe('the player', () => {
-  it('opens on the intro, as a dialog with one progress segment per slide', () => {
+  it('opens on the intro, in a dialog with one progress segment per slide', () => {
     const story = appStory();
     const html = renderToStaticMarkup(<WrappedStory story={story} onClose={() => {}} />);
-    expect(html).toContain('role="dialog"');
+    expect(html).toMatch(/^<dialog class="wr wr-overlay/);
     expect(html).toContain('aria-label="2026 Wrapped"');
     expect(html).toContain('data-slide="intro"');
     expect(html.match(/<div class="wr-prog"[^>]*>(.*?)<\/div>/)![1]!.match(/<span/g)).toHaveLength(slidesFor(story).length);

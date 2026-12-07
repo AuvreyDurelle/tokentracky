@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { wrapLabel, wrapRange, type ToolId } from '@tokentracky/core';
-import { cardBlob, paintCard, readyWrap, WrappedStory, type CardShape, type WrapStory } from '@tokentracky/wrapped';
+import { cardBlob, paintCard, readyWrap, StoryDialog, WrappedStory, type CardShape, type WrapStory } from '@tokentracky/wrapped';
 import type { ApiClient } from '../api';
 import { errorText } from '../format';
 import { utcToday } from '../ranges';
@@ -24,7 +24,9 @@ export function WrappedView({ api, alias, site, period, onClose }: { api: ApiCli
     const member = alias && site
       ? Promise.all([api.wrapped(alias, chosen).catch(() => null), api.profileStats(alias).catch(() => null), api.myClubs().then((value) => value.clubs).catch(() => null)])
       : Promise.resolve([null, null, null] as const);
-    Promise.all([api.localSummary(span), api.localSummary(range.previous).catch(() => null), api.localSummary(span, 'all', ZONE).catch(() => null),
+    // The hours cover the same UTC days as the totals, grouped by this computer's clock.
+    const instants = { since: Date.parse(`${range.from}T00:00:00Z`), until: Date.parse(`${range.to}T00:00:00Z`) + 86_400_000 };
+    Promise.all([api.localSummary(span), api.localSummary(range.previous).catch(() => null), api.localSummary(instants, 'all', ZONE).catch(() => null),
       api.localProjects(span).then((value) => value.items), api.localSessions(span).then((value) => value.items), member])
       .then(async ([summary, previous, local, projects, sessions, [wrap, stats, clubs]]) => {
         if (summary.tokens <= 0) { if (live) setProblem(`There are no tokens on this computer in ${wrapLabel(chosen)}.`); return; }
@@ -36,10 +38,10 @@ export function WrappedView({ api, alias, site, period, onClose }: { api: ApiCli
     return () => { live = false; };
   }, [api, chosen, alias, site]);
   if (story) return <WrappedStory key={chosen} story={story} onClose={onClose} finale={<AppShare story={story} site={site} />} />;
-  return <div className="wr wr-overlay wr-m-intro" role="dialog" aria-modal="true" aria-label={`${wrapLabel(chosen)} Wrapped`}>
+  return <StoryDialog label={`${wrapLabel(chosen)} Wrapped`} className="wr-m-intro" onClose={onClose}>
     <button type="button" className="wr-close" aria-label="Close Wrapped" onClick={onClose}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
     <p className="wr-lead" role="status">{problem ?? `Wrapping your ${wrapLabel(chosen)}…`}</p>
-  </div>;
+  </StoryDialog>;
 }
 
 const ICON = { save: 'M8 2.5v7.5M4.8 7 8 10.2 11.2 7M3 13h10', copy: 'M5 5h8.5v8.5H5zM10.5 3.2A1.5 1.5 0 0 0 9 2.5H4A1.5 1.5 0 0 0 2.5 4v5a1.5 1.5 0 0 0 .7 1.3', link: 'M6.5 9.5l3-3M7 4.5l1-1a2.8 2.8 0 0 1 4 4l-1 1M9 11.5l-1 1a2.8 2.8 0 0 1-4-4l1-1', open: 'M6 3.5h6.5V10M12.5 3.5 4 12' };

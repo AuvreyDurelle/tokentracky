@@ -6,7 +6,7 @@ export type CardShape = 'story' | 'wide';
 /** Pixel sizes: a 9:16 story and a 1200×630 link card. */
 export const CARD_SIZE: Record<CardShape, { width: number; height: number }> = { story: { width: 1080, height: 1920 }, wide: { width: 1200, height: 630 } };
 
-/** Everything a share card shows. Built only from what may be shared: never projects, sessions or hours. */
+/** Everything a share card shows, which the builder chooses to share: never projects or sessions, nor the hour grid; the persona may name when they work. */
 export interface CardModel {
   alias: string | null;
   /** "2026 · Jan 1 – Dec 7, so far". */

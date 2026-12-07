@@ -6,9 +6,8 @@ import './wrapped.css';
 /** How long a slide stays before the next, in seconds. */
 const DURATION = 6;
 
-/** Where a key moves the story: the slide index, `close`, or null for keys it ignores. The last slide waits. */
-export function step(index: number, count: number, key: string): number | 'close' | null {
-  if (key === 'Escape') return 'close';
+/** Where a key moves the story: the slide index, or null for keys it ignores. The last slide waits; Esc is the dialog's. */
+export function step(index: number, count: number, key: string): number | null {
   if (key === 'ArrowRight' || key === ' ' || key === 'Spacebar') return Math.min(count - 1, index + 1);
   if (key === 'ArrowLeft') return Math.max(0, index - 1);
   return null;
@@ -39,6 +38,21 @@ function useReducedMotion(): boolean {
   return reduced;
 }
 
+/**
+ * The full-window modal the story plays in, from loading to the finale: the page behind is inert, so Tab stays inside;
+ * Esc closes; focus goes back where it was.
+ */
+export function StoryDialog({ label, className = '', style, onClose, children }: { label: string; className?: string; style?: CSSProperties; onClose: () => void; children: ReactNode }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const element = dialog.current;
+    const trigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    if (element && !element.open) element.showModal();
+    return () => { element?.close(); trigger?.focus({ preventScroll: true }); };
+  }, []);
+  return <dialog ref={dialog} className={`wr wr-overlay ${className}`} aria-label={label} style={style} onCancel={(event) => { event.preventDefault(); onClose(); }}>{children}</dialog>;
+}
+
 const chevron = (path: string) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={path} /></svg>;
 
 /**
@@ -51,17 +65,11 @@ export function WrappedStory({ story, onClose, finale, start = 0 }: { story: Wra
   const [index, setIndex] = useState(Math.min(start, slides.length - 1));
   const [held, setHeld] = useState(false);
   const pressed = useRef<number | null>(null);
-  const root = useRef<HTMLDivElement>(null);
   const scale = useScale();
   const reduced = useReducedMotion();
   const id: SlideId = slides[index]!;
   const last = index === slides.length - 1;
-  const go = (next: number | 'close' | null) => { if (next === 'close') onClose(); else if (next !== null) setIndex(next); };
-  useEffect(() => {
-    const trigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    root.current?.focus({ preventScroll: true });
-    return () => trigger?.focus({ preventScroll: true });
-  }, []);
+  const go = (next: number | null) => { if (next !== null) setIndex(next); };
   useEffect(() => {
     const key = (event: KeyboardEvent) => {
       // Keys typed into the finale's buttons keep their own meaning.
@@ -73,8 +81,11 @@ export function WrappedStory({ story, onClose, finale, start = 0 }: { story: Wra
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
   });
-  // A short press moves; a long one only pauses.
-  const down = (event: PointerEvent) => { if ((event.target as HTMLElement).closest('button, a, input')) return; pressed.current = Date.now(); setHeld(true); };
+  // A short press moves; a long one only pauses. The stage keeps the pointer, so a release anywhere ends the hold.
+  const down = (event: PointerEvent<HTMLDivElement>) => {
+    if ((event.target as HTMLElement).closest('button, a, input')) return;
+    event.currentTarget.setPointerCapture?.(event.pointerId); pressed.current = Date.now(); setHeld(true);
+  };
   const up = (event: PointerEvent<HTMLDivElement>) => {
     setHeld(false);
     if (pressed.current === null) return;
@@ -87,10 +98,10 @@ export function WrappedStory({ story, onClose, finale, start = 0 }: { story: Wra
     {at === index && !last && !reduced && <i key={index} className="run" onAnimationEnd={() => setIndex((value) => Math.min(slides.length - 1, value + 1))} />}
   </span>)}</div>;
   const label = facts(story).label;
-  return <div ref={root} className={`wr wr-overlay ${moodOf(id, story)}${held ? ' wr-paused' : ''}${reduced ? ' wr-still' : ''}`} role="dialog" aria-modal="true" aria-label={`${label} Wrapped`} tabIndex={-1}
+  return <StoryDialog label={`${label} Wrapped`} onClose={onClose} className={`${moodOf(id, story)}${held ? ' wr-paused' : ''}${reduced ? ' wr-still' : ''}`}
     style={{ '--k': scale, '--wr-dur': `${DURATION}s` } as CSSProperties}>
     <button type="button" className="wr-close" aria-label="Close Wrapped" onClick={onClose}>{chevron('M6 6l12 12M18 6L6 18')}</button>
-    <div className="wr-stage" style={{ width: 300 * scale, height: 533 * scale }} onPointerDown={down} onPointerUp={up} onPointerCancel={() => { setHeld(false); pressed.current = null; }}>
+    <div className="wr-stage" style={{ width: 300 * scale, height: 533 * scale }} onPointerDown={down} onPointerUp={up} onPointerCancel={() => { setHeld(false); pressed.current = null; }} onLostPointerCapture={() => setHeld(false)}>
       <button type="button" className="wr-nav prev" aria-label="Previous slide" disabled={index === 0} onClick={() => go(Math.max(0, index - 1))}>{chevron('M15 6l-6 6 6 6')}</button>
       <div className="wr-scale" key={id}><Slide id={id} story={story} progress={progress} finale={last ? <>{finale}
         <button type="button" className="wr-link wr-mt10" onClick={() => setIndex(0)}><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.6-3.7M3 2.8v2.7h2.7" /></svg>Replay</button></> : null} /></div>
@@ -98,5 +109,5 @@ export function WrappedStory({ story, onClose, finale, start = 0 }: { story: Wra
       <p className="wr-sr" aria-live="polite">Slide {index + 1} of {slides.length}</p>
     </div>
     <div className="wr-hint" aria-hidden="true"><span className="wr-kbd">←</span><span className="wr-kbd">→</span><span className="wr-kbd">Space</span> to move · <span className="wr-kbd">Esc</span> to close</div>
-  </div>;
+  </StoryDialog>;
 }

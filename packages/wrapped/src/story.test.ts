@@ -68,9 +68,16 @@ describe('persona', () => {
     expect(persona(story({ daily })).id).toBe('sprinter');
   });
   it('tells a Model Hopper from a Loyalist by the model mix', () => {
-    const models = [{ model: 'a', tokens: 30 }, { model: 'b', tokens: 25 }, { model: 'c', tokens: 20 }, { model: 'd', tokens: 15 }];
+    // The default story holds 210M tokens; each model below is a share of them.
+    const of = (share: number) => share * 210_000_000;
+    const models = [{ model: 'a', tokens: of(0.3) }, { model: 'b', tokens: of(0.25) }, { model: 'c', tokens: of(0.2) }, { model: 'd', tokens: of(0.15) }];
     expect(persona(story({ models })).id).toBe('model-hopper');
-    expect(persona(story({ models: [{ model: 'claude-opus-5-5', tokens: 90 }, { model: 'b', tokens: 10 }] }))).toMatchObject({ id: 'loyalist', stat: '90% on claude-opus-5-5' });
+    expect(persona(story({ models: [{ model: 'claude-opus-5-5', tokens: of(0.9) }, { model: 'b', tokens: of(0.1) }] }))).toMatchObject({ id: 'loyalist', stat: '90% on claude-opus-5-5' });
+  });
+  it('measures a model’s share against the whole period, not the five models listed', () => {
+    // Half the tokens on one model and the rest spread past the top five: no Loyalist.
+    const of = (share: number) => share * 210_000_000;
+    expect(persona(story({ models: [{ model: 'a', tokens: of(0.5) }, { model: 'b', tokens: of(0.03) }, { model: 'c', tokens: of(0.02) }] })).id).toBe('steady');
   });
   it('falls back to Steady', () => {
     expect(persona(story()).id).toBe('steady');

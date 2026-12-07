@@ -17,13 +17,17 @@ const name = (item: WrapPeriod) => item.period.length === 4 ? item.period : wrap
 /** The Tokens page's Wrapped button: plays the newest year, and lists every year and month with tokens to play instead. */
 export function WrapPicker({ api }: { api: ApiClient }) {
   const [open, setOpen] = useState(false);
-  const [periods, setPeriods] = useState<ReturnType<typeof wrapPeriods> | null>(null);
+  // Read again at each opening, so a month that started since, or a failed read, never sticks.
+  const [periods, setPeriods] = useState<ReturnType<typeof wrapPeriods> | 'failed' | null>(null);
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (!open || periods) return;
+    if (!open) return;
+    let live = true;
     const today = utcToday();
-    api.localSummary({ from: '2015-01-01', to: today }).then((value) => setPeriods(wrapPeriods(value.daily, today)), () => setPeriods({ years: [], months: [] }));
-  }, [api, open, periods]);
+    setPeriods(null);
+    api.localSummary({ from: '2015-01-01', to: today }).then((value) => { if (live) setPeriods(wrapPeriods(value.daily, today)); }, () => { if (live) setPeriods('failed'); });
+    return () => { live = false; };
+  }, [api, open]);
   useEffect(() => {
     if (!open) return;
     const away = (event: Event) => { if (!box.current?.contains(event.target as Node)) setOpen(false); };
@@ -39,7 +43,8 @@ export function WrapPicker({ api }: { api: ApiClient }) {
     <button type="button" className="m-btn wbtn" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>✦ Wrapped</button>
     {open && <div className="wpick-menu" role="menu" aria-label="Play Wrapped for">
       <div className="wpick-h">Play Wrapped for</div>
-      {!periods ? <p className="wpick-empty">Loading…</p> : !periods.years.length ? <p className="wpick-empty">No usage on this computer yet.</p> : <>
+      {!periods ? <p className="wpick-empty">Loading…</p> : periods === 'failed' ? <p className="wpick-empty">Your months could not load. Close this and try again.</p>
+        : !periods.years.length ? <p className="wpick-empty">No usage on this computer yet.</p> : <>
         {periods.years.map((year, index) => item(year, index === 0))}
         <div className="wpick-sep" />
         <div className="wpick-h">Months</div>
