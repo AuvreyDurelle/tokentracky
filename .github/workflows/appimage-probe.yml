@@ -40,6 +40,7 @@ jobs:
       - name: Bundle the AppImage, printing linuxdeploy's output
         run: |
           # As the release script does: one variable at a time against the passing run.
+          umask 077
           export SOURCE_DATE_EPOCH
           SOURCE_DATE_EPOCH=$(git show -s --format=%ct HEAD)
           cd apps/mac
