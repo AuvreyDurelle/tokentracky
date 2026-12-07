@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { BadgeProgress, ProfileStats, SessionSummary, UsageSummary, Wrapped } from '@tokentracky/core';
 import type { MyClub } from '@tokentracky/core';
-import { communityOf, storyFromLocal, wrapOffer, wrapPeriods } from './wrap-model';
+import { communityOf, rememberWrap, storyFromLocal, wrapOffer, wrapPeriods } from './wrap-model';
+import { nextMilestone, type Milestone } from '@tokentracky/core';
 
 const counts = (tokens: number) => ({ input: 0, output: tokens, cacheRead: 0, cacheWrite: 0 });
 function summary(daily: Array<[string, number]>, change: Partial<UsageSummary> = {}): UsageSummary {
@@ -87,5 +88,20 @@ describe('the popover’s banner', () => {
     expect(wrapOffer('2026-12-07', 0, [])).toBeNull();
     // The finished year is news again in January.
     expect(wrapOffer('2027-01-03', 5, ['wrap:2026:so-far'])).toEqual({ period: '2026', id: 'wrap:2026' });
+  });
+});
+
+describe('remembering a banner in the milestones’ list', () => {
+  const reached = [{ id: 'tokens-100000000' }, { id: 'badge-streak-1' }] as Milestone[];
+  it('leaves a list never checked reading as the first time', () => {
+    expect(rememberWrap(null, 'wrap:2026:so-far')).toEqual(['wrap:2026:so-far']);
+    expect(nextMilestone(reached, rememberWrap(null, 'wrap:2026:so-far')).seen).toEqual(['wrap:2026:so-far', 'badge-streak-1']);
+  });
+  it('keeps a checked, empty list checked, so no milestone reached later is swallowed', () => {
+    const seen = rememberWrap([], 'wrap:2026:so-far');
+    expect(nextMilestone(reached, seen)).toEqual({ show: reached[0], seen });
+  });
+  it('adds to any other list as it is', () => {
+    expect(rememberWrap(['tokens-100000000'], 'wrap:2026')).toEqual(['tokens-100000000', 'wrap:2026']);
   });
 });

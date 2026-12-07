@@ -52,3 +52,11 @@ export function wrapOffer(today: string, tokens: number, seen: readonly string[]
   const period = readyWrap(today), id = bannerId(period, today);
   return tokens > 0 && !(seen ?? []).includes(id) ? { period, id } : null;
 }
+
+/**
+ * The milestones' seen list with a Wrapped banner's id added. A list of only wrap ids reads as never checked, so an empty
+ * list, which the milestone banner saved after a check, gets a marker to stay checked.
+ */
+export function rememberWrap(seen: readonly string[] | null, id: string): string[] {
+  return seen === null ? [id] : seen.length ? [...seen, id] : ['milestones:checked', id];
+}

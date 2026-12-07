@@ -18,6 +18,7 @@ dialog.wr-overlay:not([open]) { display: none; }
   -webkit-backdrop-filter: blur(10px) saturate(.9); backdrop-filter: blur(10px) saturate(.9); color: #ededef; }
 .wr-stage { position: relative; border-radius: calc(18px * var(--k)); touch-action: manipulation; user-select: none; -webkit-user-select: none; cursor: pointer;
   box-shadow: 0 0 0 1px rgba(255, 255, 255, .06), 0 40px 100px -20px rgba(0, 0, 0, .75), 40px -30px 120px -20px rgba(var(--c1), .45), -40px 40px 120px -20px rgba(var(--c2), .32); }
+.wr-stage:focus { outline: none; }
 .wr-scale { width: 300px; height: 533px; transform: scale(var(--k)); transform-origin: 0 0; }
 .wr-nav { position: absolute; top: 50%; width: 46px; height: 46px; margin-top: -23px; border: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
   background: rgba(255, 255, 255, .08); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .13); color: #ededef; }

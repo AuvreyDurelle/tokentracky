@@ -11,7 +11,7 @@ import { MilestoneBanner, type SeenStore } from '../Milestone';
 import { ICONS } from './icons';
 import { changeVsPrevious } from './insights';
 import { WrapBanner } from './WrapEntry';
-import { wrapOffer } from './wrap-model';
+import { rememberWrap, wrapOffer } from './wrap-model';
 import { readyWrap } from '@tokentracky/wrapped';
 import './personal.css';
 
@@ -99,7 +99,7 @@ export function Popover({ api, status, site }: { api: ApiClient; status: LocalSt
       if (!live) return;
       const offer = wrapOffer(today, summary.tokens, seen);
       // Shown once: it counts as seen as it appears.
-      if (offer) void api.setMilestonesSeen([...(seen ?? []), offer.id]).catch(() => {});
+      if (offer) void api.setMilestonesSeen(rememberWrap(seen, offer.id)).catch(() => {});
       setWrap(offer?.period ?? null);
     }, () => { if (live) setWrap(null); });
     return () => { live = false; };

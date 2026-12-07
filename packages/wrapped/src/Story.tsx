@@ -48,6 +48,8 @@ export function StoryDialog({ label, className = '', style, onClose, children }:
     const element = dialog.current;
     const trigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     if (element && !element.open) element.showModal();
+    // Focus starts on the stage, not the first button, so Space moves the story instead of closing it.
+    element?.querySelector<HTMLElement>('[data-autofocus]')?.focus({ preventScroll: true });
     return () => { element?.close(); trigger?.focus({ preventScroll: true }); };
   }, []);
   return <dialog ref={dialog} className={`wr wr-overlay ${className}`} aria-label={label} style={style} onCancel={(event) => { event.preventDefault(); onClose(); }}>{children}</dialog>;
@@ -64,7 +66,8 @@ export function WrappedStory({ story, onClose, finale, start = 0 }: { story: Wra
   const slides = useMemo(() => slidesFor(story), [story]);
   const [index, setIndex] = useState(Math.min(start, slides.length - 1));
   const [held, setHeld] = useState(false);
-  const pressed = useRef<number | null>(null);
+  // The press under way: the pointer that started it and when.
+  const pressed = useRef<{ pointer: number; at: number } | null>(null);
   const scale = useScale();
   const reduced = useReducedMotion();
   const id: SlideId = slides[index]!;
@@ -84,12 +87,13 @@ export function WrappedStory({ story, onClose, finale, start = 0 }: { story: Wra
   // A short press moves; a long one only pauses. The stage keeps the pointer, so a release anywhere ends the hold.
   const down = (event: PointerEvent<HTMLDivElement>) => {
     if ((event.target as HTMLElement).closest('button, a, input')) return;
-    event.currentTarget.setPointerCapture?.(event.pointerId); pressed.current = Date.now(); setHeld(true);
+    if (pressed.current) return;
+    event.currentTarget.setPointerCapture?.(event.pointerId); pressed.current = { pointer: event.pointerId, at: Date.now() }; setHeld(true);
   };
+  const release = (event: PointerEvent) => { if (pressed.current?.pointer === event.pointerId) { pressed.current = null; setHeld(false); } };
   const up = (event: PointerEvent<HTMLDivElement>) => {
-    setHeld(false);
-    if (pressed.current === null) return;
-    const quick = Date.now() - pressed.current < 300; pressed.current = null;
+    if (pressed.current?.pointer !== event.pointerId) return;
+    const quick = Date.now() - pressed.current.at < 300; pressed.current = null; setHeld(false);
     if (!quick) return;
     const box = event.currentTarget.getBoundingClientRect();
     go(event.clientX - box.left < box.width / 3 ? Math.max(0, index - 1) : Math.min(slides.length - 1, index + 1));
@@ -101,7 +105,7 @@ export function WrappedStory({ story, onClose, finale, start = 0 }: { story: Wra
   return <StoryDialog label={`${label} Wrapped`} onClose={onClose} className={`${moodOf(id, story)}${held ? ' wr-paused' : ''}${reduced ? ' wr-still' : ''}`}
     style={{ '--k': scale, '--wr-dur': `${DURATION}s` } as CSSProperties}>
     <button type="button" className="wr-close" aria-label="Close Wrapped" onClick={onClose}>{chevron('M6 6l12 12M18 6L6 18')}</button>
-    <div className="wr-stage" style={{ width: 300 * scale, height: 533 * scale }} onPointerDown={down} onPointerUp={up} onPointerCancel={() => { setHeld(false); pressed.current = null; }} onLostPointerCapture={() => setHeld(false)}>
+    <div className="wr-stage" style={{ width: 300 * scale, height: 533 * scale }} onPointerDown={down} onPointerUp={up} onPointerCancel={release} onLostPointerCapture={release} tabIndex={-1} data-autofocus>
       <button type="button" className="wr-nav prev" aria-label="Previous slide" disabled={index === 0} onClick={() => go(Math.max(0, index - 1))}>{chevron('M15 6l-6 6 6 6')}</button>
       <div className="wr-scale" key={id}><Slide id={id} story={story} progress={progress} finale={last ? <>{finale}
         <button type="button" className="wr-link wr-mt10" onClick={() => setIndex(0)}><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.6-3.7M3 2.8v2.7h2.7" /></svg>Replay</button></> : null} /></div>

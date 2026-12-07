@@ -20,6 +20,7 @@ export function WrapPicker({ api }: { api: ApiClient }) {
   // Read again at each opening, so a month that started since, or a failed read, never sticks.
   const [periods, setPeriods] = useState<ReturnType<typeof wrapPeriods> | 'failed' | null>(null);
   const box = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!open) return;
     let live = true;
@@ -35,12 +36,12 @@ export function WrapPicker({ api }: { api: ApiClient }) {
     document.addEventListener('pointerdown', away); document.addEventListener('keydown', key);
     return () => { document.removeEventListener('pointerdown', away); document.removeEventListener('keydown', key); };
   }, [open]);
-  const item = (period: WrapPeriod, lead = false) => <button key={period.period} type="button" role="menuitem" className={`wpick-item${lead ? ' lead' : ''}`} onClick={() => { setOpen(false); play(period.period); }}>
+  const item = (period: WrapPeriod, lead = false) => <button key={period.period} type="button" role="menuitem" className={`wpick-item${lead ? ' lead' : ''}`} onClick={() => { button.current?.focus(); setOpen(false); play(period.period); }}>
     <span><b>{lead && '✦ '}{name(period)}{period.underway ? ' so far' : ''}</b>{lead && <small>{period.underway ? `Jan 1 – ${shortDay(utcToday())}` : 'The whole year'}</small>}</span>
     <span className="v">{formatCompact(period.tokens)}</span>
   </button>;
   return <div className="wpick" ref={box}>
-    <button type="button" className="m-btn wbtn" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>✦ Wrapped</button>
+    <button ref={button} type="button" className="m-btn wbtn" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>✦ Wrapped</button>
     {open && <div className="wpick-menu" role="menu" aria-label="Play Wrapped for">
       <div className="wpick-h">Play Wrapped for</div>
       {!periods ? <p className="wpick-empty">Loading…</p> : periods === 'failed' ? <p className="wpick-empty">Your months could not load. Close this and try again.</p>
