@@ -44,4 +44,6 @@ jobs:
           export SOURCE_DATE_EPOCH
           SOURCE_DATE_EPOCH=$(git show -s --format=%ct HEAD)
           cd apps/mac
+          # As the fixed release script bundles.
+          umask 022
           cargo tauri build --verbose --target x86_64-unknown-linux-gnu --bundles appimage -- --locked

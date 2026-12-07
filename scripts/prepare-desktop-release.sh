@@ -49,6 +49,9 @@ npm run build --workspace=@tokentracky/web
 # tauri.windows.conf.json or tauri.linux.conf.json picks the bundles: NSIS, or AppImage and .deb.
 (
   cd "$ROOT/apps/mac"
+  # The bundles are for every user: appimagetool refuses an AppDir that only its owner can read, and a .deb
+  # installs files with the modes they are packaged with.
+  umask 022
   export TOKENTRACKY_RELEASE_UPDATER=1
   cargo tauri build --target "$TARGET" --config "$CONFIG" -- --locked
 )
