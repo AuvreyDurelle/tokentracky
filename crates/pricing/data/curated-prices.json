@@ -136,6 +136,26 @@
       "cache_creation_input_token_cost": 0,
       "source": "Codex's hidden approval reviewer; OpenAI publishes no price for it (https://github.com/openai/codex/issues/20981), so it counts as included in the Codex plan",
       "checked": "2026-10-26"
+    },
+    "gpt-6.3-astra": {
+      "input_cost_per_token": 8e-6,
+      "output_cost_per_token": 4e-5,
+      "cache_read_input_token_cost": 4e-7,
+      "cache_creation_input_token_cost": 1e-5,
+      "input_cost_per_token_above_272k_tokens": 1.6e-5,
+      "output_cost_per_token_above_272k_tokens": 6e-5,
+      "cache_read_input_token_cost_above_272k_tokens": 8e-7,
+      "cache_creation_input_token_cost_above_272k_tokens": 2e-5,
+      "input_cost_per_token_priority": 1.6e-5,
+      "output_cost_per_token_priority": 8e-5,
+      "cache_read_input_token_cost_priority": 8e-7,
+      "cache_creation_input_token_cost_priority": 2e-5,
+      "input_cost_per_token_above_272k_tokens_priority": 3.2e-5,
+      "output_cost_per_token_above_272k_tokens_priority": 1.2e-4,
+      "cache_read_input_token_cost_above_272k_tokens_priority": 1.6e-6,
+      "cache_creation_input_token_cost_above_272k_tokens_priority": 4e-5,
+      "source": "https://developers.openai.com/api/docs/pricing: Standard and Fast (formerly Priority) rates, short context and above 272K tokens, the same as GPT-6.2 Astra's; the cache write is the 30-minute write, as the table has no 12-hour kind",
+      "checked": "2026-12-12"
     }
   },
   "aliases": {
