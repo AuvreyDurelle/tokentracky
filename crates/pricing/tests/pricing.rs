@@ -264,6 +264,30 @@ mod bundled_snapshot {
         assert_eq!(gemini(tokens(300_000, 1_000, 0, 0)), Some(1_200_000 + 18_000));
     }
 
+    /// GPT-6.3 Astra at OpenAI's rates, the same as GPT-6.2 Astra's: $8 in, $40 out, $0.40 cache read and $10 cache
+    /// write per million; above 272k tokens $16 in and $60 out. The Fast tier doubles each.
+    #[test]
+    fn prices_gpt_6_3_astra_at_openais_standard_fast_and_long_context_rates() {
+        let table = bundled_table();
+        let fast = |t: &TokenCounts| {
+            table
+                .price_tier(t, "gpt-6.3-astra", ToolId::Codex, true)
+                .map(|priced| priced.cost_microusd)
+        };
+        let short = tokens(1_000, 1_000, 1_000, 1_000);
+        assert_eq!(
+            micro(&table, &short, "gpt-6.3-astra", ToolId::Codex),
+            Some(8_000 + 40_000 + 400 + 10_000)
+        );
+        assert_eq!(fast(&short), Some(16_000 + 80_000 + 800 + 20_000));
+        let long = tokens(300_000, 1_000, 0, 0);
+        assert_eq!(
+            micro(&table, &long, "gpt-6.3-astra", ToolId::Codex),
+            Some(4_800_000 + 60_000)
+        );
+        assert_eq!(fast(&long), Some(9_600_000 + 120_000));
+    }
+
     #[test]
     fn unsupported_curated_rates_stay_unknown_instead_of_being_invented() {
         let table = bundled_table();
