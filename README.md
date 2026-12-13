@@ -64,7 +64,7 @@ The popover has today, your week, month and all time, tool mix and streak. The d
 <td valign="top">
 
 **Honest cost estimates**<br/>
-A bundled [LiteLLM](https://github.com/BerriAI/litellm) price table, refreshed daily, and a short [curated list](crates/pricing/data/curated-prices.json). An unknown price shows as unknown, never $0.
+A bundled [LiteLLM](https://github.com/BerriAI/litellm) price table and a short [curated list](crates/pricing/data/curated-prices.json), both refreshed daily. An unknown price shows as unknown, never $0.
 
 </td>
 <td valign="top">
@@ -224,7 +224,7 @@ flowchart LR
 
 No project or session identities are included in the operational fields. Account creation alone publishes nothing; connecting a computer publishes all eligible history, with tool split, model mix and estimated cost, and deleting your account removes it all.
 
-The price table refreshes once a day from GitHub; set `TOKENTRACKY_PRICING_REFRESH=off` to keep the bundled snapshot and make no download.
+The price table and the curated list refresh once a day from GitHub, so a curated price merged to `main` reaches the app without a release; set `TOKENTRACKY_PRICING_REFRESH=off` to keep the bundled copies and make no download.
 
 <details>
 <summary><b>Usage limits, for a coming Limits page</b></summary>

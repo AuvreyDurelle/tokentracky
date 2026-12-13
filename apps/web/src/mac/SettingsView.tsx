@@ -153,7 +153,7 @@ export function SettingsPage({ api, health, status, refresh, shell, onShell, det
       {shell && settings && iconText && <MenuBar settings={settings} overview={overview} busy={busy} change={(next) => void act('menubar', async () => onSettings(await api.setLocalSettings(next)))} />}
       <Section id="pricing" title="Pricing & data" note="Costs are estimates from a public price table. Models without a known price show as unknown, never $0.">
         <div className="st-group">
-          {settings && <Row label="Refresh price table daily" desc="Downloads LiteLLM’s public price table from GitHub once a day. Turn off to keep the snapshot that came with the app and make no downloads."
+          {settings && <Row label="Refresh price table daily" desc="Downloads LiteLLM’s public price table and Tokentracky’s own price list from GitHub once a day. Turn off to keep the copies that came with the app and make no downloads."
             meta={status?.pricingUpdatedAt ? `Updated ${timeAgo(status.pricingUpdatedAt)}${status.pricingVersion ? ` · version ${status.pricingVersion.replace(/^litellm:/, '')}` : ''}` : undefined}>
             <Toggle label="Refresh price table daily" on={settings.priceRefresh} disabled={busy === 'pricing'} onChange={() => void act('pricing', async () => { onSettings(await api.setLocalSettings({ ...settings, priceRefresh: !settings.priceRefresh })); await refresh(); })} />
           </Row>}
