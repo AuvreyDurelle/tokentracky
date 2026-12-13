@@ -12,8 +12,8 @@ use std::{
 use time::{OffsetDateTime, format_description::well_known::Rfc3339};
 use tokentracky_core::{CostParts, TokenCounts, ToolId};
 use tokentracky_pricing::{
-    Json, LITELLM_URL, MAX_DOWNLOAD_BYTES, PricedCost, PricingError, PricingRefresher, PricingTable, RefresherOptions,
-    Transport, TransportError, bundled_table, pricing_refresh_enabled, trim_litellm,
+    CURATED_URL, Json, LITELLM_URL, MAX_DOWNLOAD_BYTES, PricedCost, PricingError, PricingRefresher, PricingTable,
+    RefresherOptions, Transport, TransportError, bundled_table, pricing_refresh_enabled, trim_litellm,
 };
 
 const SNAPSHOT: &str = include_str!("../data/litellm-prices.json");
@@ -101,10 +101,12 @@ impl TestClock {
     }
 }
 
-/// Answers every request with one canned reply and records the URLs it was asked for.
+/// Answers every request with one canned reply, the hand-maintained list's URL with its own when set, and records
+/// the URLs it was asked for.
 #[derive(Clone)]
 struct Fake {
     reply: Result<String, String>,
+    curated: Option<Result<String, String>>,
     urls: Arc<Mutex<Vec<String>>>,
 }
 
@@ -112,11 +114,16 @@ impl Fake {
     fn new(reply: Result<String, String>) -> Self {
         Self {
             reply,
+            curated: None,
             urls: Arc::default(),
         }
     }
     fn table() -> Self {
         Self::new(Ok(synthetic_text(&[])))
+    }
+    fn with_curated(mut self, reply: Result<String, String>) -> Self {
+        self.curated = Some(reply);
+        self
     }
     fn calls(&self) -> usize {
         self.urls.lock().unwrap().len()
@@ -126,7 +133,11 @@ impl Fake {
 impl Transport for Fake {
     fn fetch(&self, url: &str) -> impl Future<Output = Result<String, TransportError>> + Send {
         self.urls.lock().unwrap().push(url.to_owned());
-        let reply = self.reply.clone().map_err(TransportError::from);
+        let reply = match &self.curated {
+            Some(curated) if url == CURATED_URL => curated.clone(),
+            _ => self.reply.clone(),
+        };
+        let reply = reply.map_err(TransportError::from);
         async move { reply }
     }
 }
@@ -900,19 +911,20 @@ mod daily_refresh {
             assert_eq!(mode(cache_path.parent().unwrap()), 0o700);
         }
         assert!(!cache_path.with_extension("json.tmp").exists());
+        // Two requests a refresh: the LiteLLM table, then the hand-maintained list.
         clock.set(48);
         assert!(!block_on(refresher.refresh()).unwrap());
-        assert_eq!(fake.calls(), 1);
+        assert_eq!(fake.calls(), 2);
         clock.set(50);
         assert!(!block_on(refresher.refresh()).unwrap());
-        assert_eq!(fake.calls(), 2);
+        assert_eq!(fake.calls(), 4);
         // A new process starts from the cache instead of the bundled snapshot.
         let restarted = PricingRefresher::new(options(&cache_path, true, fake.clone(), &clock));
         assert_eq!(restarted.current().version(), refresher.current().version());
     }
 
     #[test]
-    fn requests_the_litellm_url_unless_told_otherwise() {
+    fn requests_the_litellm_url_unless_told_otherwise_then_the_hand_maintained_list() {
         let directory = tempfile::tempdir().unwrap();
         let clock = TestClock::at(25);
         let fake = Fake::table();
@@ -924,7 +936,7 @@ mod daily_refresh {
         block_on(PricingRefresher::new(custom).refresh()).unwrap();
         assert_eq!(
             *fake.urls.lock().unwrap(),
-            [LITELLM_URL, "http://localhost/prices.json"]
+            [LITELLM_URL, CURATED_URL, "http://localhost/prices.json", CURATED_URL]
         );
     }
 
@@ -938,7 +950,7 @@ mod daily_refresh {
         let mut off = PricingRefresher::new(options(&cache_path, false, fake.clone(), &TestClock::at(100)));
         assert!(Arc::ptr_eq(&off.current(), &bundled_table()));
         assert!(!block_on(off.refresh()).unwrap());
-        assert_eq!(fake.calls(), 1);
+        assert_eq!(fake.calls(), 2);
         let disabled = ["off", "OFF", "0", "false", "no", " off "].map(|value| pricing_refresh_enabled(Some(value)));
         assert_eq!(disabled, [false; 6]);
         let enabled = [None, Some(""), Some("on"), Some("1")].map(pricing_refresh_enabled);
@@ -962,14 +974,14 @@ mod daily_refresh {
         assert_eq!(refresher.fetched_at(), snapshot_fetched_at_ms());
         clock.set(100);
         assert!(!block_on(refresher.refresh()).unwrap());
-        assert_eq!(fake.calls(), 1);
+        assert_eq!(fake.calls(), 2);
         assert!(!refresher.set_enabled(false));
         // On again: the cached download, then the next refresh downloads, as it is over a day old.
         assert!(refresher.set_enabled(true));
         assert_eq!(refresher.current().version(), downloaded);
         assert_eq!(refresher.fetched_at(), snapshot_fetched_at_ms() + 25 * 3_600_000);
         assert!(!block_on(refresher.refresh()).unwrap());
-        assert_eq!(fake.calls(), 2);
+        assert_eq!(fake.calls(), 4);
     }
 
     #[test]
@@ -1019,5 +1031,69 @@ mod daily_refresh {
         fs::write(&cache_path, "{corrupt").unwrap();
         let corrupt = PricingRefresher::new(options(&cache_path, true, fake, &TestClock::at(26)));
         assert!(Arc::ptr_eq(&corrupt.current(), &bundled_table()));
+    }
+
+    /// A hand-maintained list as `main` might serve it: one entry the bundled list lacks and an alias to it.
+    const DOWNLOADED_LIST: &str = r#"{"models":{"listed-model":{"mode":"chat","input_cost_per_token":2e-6,"output_cost_per_token":3e-6,"source":"test","checked":"2026-12-13"}},"aliases":{"listed-alias":{"to":"listed-model","source":"test","checked":"2026-12-13"}}}"#;
+
+    #[test]
+    fn prices_from_a_downloaded_hand_maintained_list_and_keeps_it_across_a_restart() {
+        let directory = tempfile::tempdir().unwrap();
+        let cache_path = cache_path(&directory);
+        let clock = TestClock::at(25);
+        let fake = Fake::table().with_curated(Ok(DOWNLOADED_LIST.to_owned()));
+        let mut refresher = PricingRefresher::new(options(&cache_path, true, fake.clone(), &clock));
+        assert!(!bundled_table().has("listed-model", ToolId::OpenCode));
+        assert!(block_on(refresher.refresh()).unwrap());
+        let table = refresher.current();
+        // The version covers the downloaded list in place of the bundled one.
+        let litellm = trim_litellm(&synthetic(&[])).unwrap().to_json_string();
+        let digest = Sha256::digest(litellm + &json(DOWNLOADED_LIST).to_json_string());
+        assert_eq!(table.version(), format!("litellm:{}", hex::encode(&digest[..6])));
+        let used = tokens(1_000, 1_000, 0, 0);
+        assert_eq!(
+            micro(&table, &used, "listed-model", ToolId::OpenCode),
+            Some(2_000 + 3_000)
+        );
+        assert_eq!(
+            micro(&table, &used, "listed-alias", ToolId::OpenCode),
+            Some(2_000 + 3_000)
+        );
+        let restarted = PricingRefresher::new(options(&cache_path, true, fake, &clock));
+        assert_eq!(restarted.current().version(), table.version());
+        // A later failed download goes back to the bundled list rather than keep an old download indefinitely.
+        let failing = Fake::table().with_curated(Err("HTTP 404".to_owned()));
+        let mut later = PricingRefresher::new(options(&cache_path, true, failing, &TestClock::at(50)));
+        assert!(block_on(later.refresh()).unwrap());
+        assert_eq!(
+            later.current().version(),
+            PricingTable::new(&synthetic(&[])).unwrap().version()
+        );
+    }
+
+    #[test]
+    fn keeps_the_bundled_hand_maintained_list_when_its_download_fails_or_is_not_a_list() {
+        let bundled = PricingTable::new(&synthetic(&[])).unwrap().version().to_owned();
+        let replies = [
+            Err("HTTP 404".to_owned()),
+            Ok("{not json".to_owned()),
+            Ok("[]".to_owned()),
+            Ok(r#"{"models":[]}"#.to_owned()),
+        ];
+        for reply in replies {
+            let directory = tempfile::tempdir().unwrap();
+            let cache_path = cache_path(&directory);
+            let clock = TestClock::at(25);
+            let fake = Fake::table().with_curated(reply.clone());
+            let mut refresher = PricingRefresher::new(options(&cache_path, true, fake.clone(), &clock));
+            // The LiteLLM table still updates.
+            assert!(block_on(refresher.refresh()).unwrap(), "{reply:?}");
+            assert_eq!(refresher.current().version(), bundled, "{reply:?}");
+            // Only a downloaded list is cached, so an app update's bundled list is not shadowed by an older copy.
+            let cached: serde_json::Value = serde_json::from_str(&fs::read_to_string(&cache_path).unwrap()).unwrap();
+            assert!(cached.get("curated").is_none(), "{reply:?}");
+            let restarted = PricingRefresher::new(options(&cache_path, true, fake, &clock));
+            assert_eq!(restarted.current().version(), bundled, "{reply:?}");
+        }
     }
 }

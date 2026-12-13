@@ -1,5 +1,5 @@
 //! The bundled snapshot and the daily refresh with its 24-hour disk cache.
-use crate::{Json, PricingError, PricingTable, trim_litellm};
+use crate::{Json, PricingError, PricingTable, table::bundled_curated, trim_litellm};
 use serde::Deserialize;
 use std::{
     error::Error,
@@ -13,6 +13,10 @@ use tokentracky_core::{is_js_space, iso_timestamp};
 
 pub const LITELLM_URL: &str =
     "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json";
+/// The hand-maintained list (`data/curated-prices.json`) on `main`, downloaded after the LiteLLM table: a merged edit
+/// reaches apps with their next daily refresh, without a release.
+pub const CURATED_URL: &str =
+    "https://raw.githubusercontent.com/AuvreyDurelle/tokentracky/main/crates/pricing/data/curated-prices.json";
 pub const REFRESH_AFTER_MS: i64 = 24 * 3_600_000;
 /// The largest download accepted; a [`Transport`] should stop reading at this size.
 pub const MAX_DOWNLOAD_BYTES: usize = 20 * 1024 * 1024;
@@ -93,10 +97,13 @@ struct Cache {
     #[serde(rename = "fetchedAt")]
     fetched_at: Option<String>,
     models: Option<Json>,
+    /// The downloaded hand-maintained list; absent when the download failed and the bundled one applied.
+    curated: Option<Json>,
 }
 
-/// Daily LiteLLM refresh with a 24-hour disk cache. The download is the only outbound pricing request and
-/// carries no usage data; failures keep the current table.
+/// Daily LiteLLM refresh with a 24-hour disk cache. The LiteLLM table and then the hand-maintained list are the only
+/// outbound pricing requests and carry no usage data; a failed LiteLLM download keeps the current table, and a failed
+/// list download takes the bundled list.
 pub struct PricingRefresher<T> {
     options: RefresherOptions<T>,
     table: Arc<PricingTable>,
@@ -167,13 +174,24 @@ impl<T: Transport> PricingRefresher<T> {
             return Err(PricingError::TooLarge);
         }
         let models = trim_litellm(&serde_json::from_str(&text)?)?;
-        let table = Arc::new(PricingTable::new(&models)?);
+        let curated = self.download_curated().await;
+        let table = Arc::new(PricingTable::with_curated(
+            &models,
+            curated.as_ref().unwrap_or(bundled_curated()),
+        )?);
         let fetched_at = self.now();
-        write_cache(&self.options.cache_path, fetched_at, &models)?;
+        write_cache(&self.options.cache_path, fetched_at, &models, curated.as_ref())?;
         let changed = table.version() != self.table.version();
         self.table = table;
         self.fetched_at = unix_ms(fetched_at);
         Ok(changed)
+    }
+
+    /// The hand-maintained list from [`CURATED_URL`], or `None` when the download fails or is not a list: the bundled
+    /// list then applies, and the LiteLLM update goes ahead.
+    async fn download_curated(&self) -> Option<Json> {
+        let text = self.options.transport.fetch(CURATED_URL).await.ok()?;
+        serde_json::from_str(&text).ok().filter(is_curated)
     }
 
     /// A missing or corrupt cache keeps the bundled snapshot.
@@ -184,6 +202,7 @@ impl<T: Transport> PricingRefresher<T> {
         let Ok(Cache {
             fetched_at: Some(fetched_at),
             models: Some(models),
+            curated,
         }) = serde_json::from_str(&text)
         else {
             return;
@@ -192,15 +211,21 @@ impl<T: Transport> PricingRefresher<T> {
         let Some(fetched_at) = parse_ms(&fetched_at).filter(|&at| at > bundled().fetched_at) else {
             return;
         };
-        if let Ok(table) = PricingTable::new(&models) {
+        let curated = curated.filter(is_curated);
+        if let Ok(table) = PricingTable::with_curated(&models, curated.as_ref().unwrap_or(bundled_curated())) {
             self.table = Arc::new(table);
             self.fetched_at = fetched_at;
         }
     }
 }
 
+/// A hand-maintained list has a `models` object; anything else is not one.
+fn is_curated(list: &Json) -> bool {
+    matches!(list.get("models"), Some(Json::Object(_)))
+}
+
 /// Writes the cache through a temporary file and a rename, so a reader never sees half a file.
-fn write_cache(path: &Path, fetched_at: OffsetDateTime, models: &Json) -> io::Result<()> {
+fn write_cache(path: &Path, fetched_at: OffsetDateTime, models: &Json, curated: Option<&Json>) -> io::Result<()> {
     let mut directory = DirBuilder::new();
     directory.recursive(true);
     let mut file = OpenOptions::new();
@@ -216,8 +241,9 @@ fn write_cache(path: &Path, fetched_at: OffsetDateTime, models: &Json) -> io::Re
     }
     let mut temporary = path.as_os_str().to_owned();
     temporary.push(".tmp");
+    let curated = curated.map_or_else(String::new, |list| format!(",\"curated\":{}", list.to_json_string()));
     let body = format!(
-        "{{\"fetchedAt\":\"{}\",\"models\":{}}}",
+        "{{\"fetchedAt\":\"{}\",\"models\":{}{curated}}}",
         iso_timestamp(fetched_at),
         models.to_json_string()
     );

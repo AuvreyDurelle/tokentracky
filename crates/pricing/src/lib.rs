@@ -5,8 +5,8 @@ mod table;
 
 pub use json::Json;
 pub use refresher::{
-    Clock, LITELLM_URL, MAX_DOWNLOAD_BYTES, PricingRefresher, REFRESH_AFTER_MS, RefresherOptions, Transport,
-    TransportError, bundled_table, pricing_refresh_enabled,
+    CURATED_URL, Clock, LITELLM_URL, MAX_DOWNLOAD_BYTES, PricingRefresher, REFRESH_AFTER_MS, RefresherOptions,
+    Transport, TransportError, bundled_table, pricing_refresh_enabled,
 };
 pub use table::{Ceiling, PricedCost, PricingTable, trim_litellm};
 
