@@ -1080,10 +1080,12 @@ mod daily_refresh {
             .unwrap();
         // As if the list had been downloaded by an app that bundled another list. Edited as text: reserialising
         // would reorder the cached models and change their version.
-        let field = format!(r#""bundledVersion":"{}""#, bundled_table().version());
+        // The cache records the bundled list's own hash, so an update of the LiteLLM snapshot alone keeps the download.
+        let bundled_list = hex::encode(Sha256::digest(json(CURATED).to_json_string()));
+        let field = format!(r#""bundledCurated":"{bundled_list}""#);
         let cached = fs::read_to_string(&cache_path).unwrap();
         assert!(cached.contains(&field));
-        let other = cached.replace(&field, r#""bundledVersion":"litellm:000000000000""#);
+        let other = cached.replace(&field, r#""bundledCurated":"0000""#);
         fs::write(&cache_path, other).unwrap();
         let updated = PricingRefresher::new(options(&cache_path, true, fake, &TestClock::at(26)));
         // The cached LiteLLM table still applies, with this app's bundled list.

@@ -33,6 +33,13 @@ pub(crate) fn bundled_curated() -> &'static Json {
     &CURATED
 }
 
+/// SHA-256 of the bundled list alone, which a cached download records: an app update that bundles another list
+/// ignores the download.
+pub(crate) fn bundled_curated_hash() -> &'static str {
+    static HASH: LazyLock<String> = LazyLock::new(|| hex::encode(Sha256::digest(CURATED.to_json_string())));
+    &HASH
+}
+
 /// Model families whose provider's own LiteLLM entries carry a prefix only (`zai/glm-4.6`), and that prefix.
 const PROVIDERS: [(&str, &str); 8] = [
     ("glm-", "zai/"),

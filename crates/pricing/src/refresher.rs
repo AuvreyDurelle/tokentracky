@@ -1,5 +1,9 @@
 //! The bundled snapshot and the daily refresh with its 24-hour disk cache.
-use crate::{Json, PricingError, PricingTable, table::bundled_curated, trim_litellm};
+use crate::{
+    Json, PricingError, PricingTable,
+    table::{bundled_curated, bundled_curated_hash},
+    trim_litellm,
+};
 use serde::Deserialize;
 use std::{
     error::Error,
@@ -99,9 +103,9 @@ struct Cache {
     models: Option<Json>,
     /// The downloaded hand-maintained list; absent when the download failed and the bundled one applied.
     curated: Option<Json>,
-    /// The bundled table's version when the list was downloaded: an app update that bundles another list ignores it.
-    #[serde(rename = "bundledVersion")]
-    bundled_version: Option<String>,
+    /// The hash of the bundled list when the list was downloaded: an app update that bundles another list ignores it.
+    #[serde(rename = "bundledCurated")]
+    bundled_curated: Option<String>,
 }
 
 /// Daily LiteLLM refresh with a 24-hour disk cache. The LiteLLM table and then the hand-maintained list are the only
@@ -206,7 +210,7 @@ impl<T: Transport> PricingRefresher<T> {
             fetched_at: Some(fetched_at),
             models: Some(models),
             curated,
-            bundled_version,
+            bundled_curated: recorded,
         }) = serde_json::from_str(&text)
         else {
             return;
@@ -215,8 +219,7 @@ impl<T: Transport> PricingRefresher<T> {
         let Some(fetched_at) = parse_ms(&fetched_at).filter(|&at| at > bundled().fetched_at) else {
             return;
         };
-        let curated =
-            curated.filter(|list| is_curated(list) && bundled_version.as_deref() == Some(bundled().table.version()));
+        let curated = curated.filter(|list| is_curated(list) && recorded.as_deref() == Some(bundled_curated_hash()));
         if let Ok(table) = PricingTable::with_curated(&models, curated.as_ref().unwrap_or(bundled_curated())) {
             self.table = Arc::new(table);
             self.fetched_at = fetched_at;
@@ -248,9 +251,9 @@ fn write_cache(path: &Path, fetched_at: OffsetDateTime, models: &Json, curated: 
     temporary.push(".tmp");
     let curated = curated.map_or_else(String::new, |list| {
         format!(
-            ",\"curated\":{},\"bundledVersion\":\"{}\"",
+            ",\"curated\":{},\"bundledCurated\":\"{}\"",
             list.to_json_string(),
-            bundled().table.version()
+            bundled_curated_hash()
         )
     });
     let body = format!(
