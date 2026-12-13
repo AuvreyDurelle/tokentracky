@@ -23,11 +23,23 @@ const PRICED_MODES: [&str; 2] = ["chat", "responses"];
 /// A rate above $1 per token is not a real price; reject the entry rather than inflate costs.
 const MAX_RATE_USD: f64 = 1.0;
 const MIN_MODELS: usize = 100;
-/// Hand-maintained prices for models LiteLLM has no entry for, and ids LiteLLM files under another name. Applied to
-/// every table, the downloaded ones included.
+/// Hand-maintained prices for models LiteLLM has no entry for, and ids LiteLLM files under another name: the copy
+/// that ships with the app, used until the daily refresh downloads the list.
 static CURATED: LazyLock<Json> = LazyLock::new(|| {
     serde_json::from_str(include_str!("../data/curated-prices.json")).expect("the hand-maintained price list is JSON")
 });
+
+pub(crate) fn bundled_curated() -> &'static Json {
+    &CURATED
+}
+
+/// SHA-256 of the bundled list alone, which a cached download records: an app update that bundles another list
+/// ignores the download.
+pub(crate) fn bundled_curated_hash() -> &'static str {
+    static HASH: LazyLock<String> = LazyLock::new(|| hex::encode(Sha256::digest(CURATED.to_json_string())));
+    &HASH
+}
+
 /// Model families whose provider's own LiteLLM entries carry a prefix only (`zai/glm-4.6`), and that prefix.
 const PROVIDERS: [(&str, &str); 8] = [
     ("glm-", "zai/"),
@@ -364,8 +376,13 @@ pub struct PricingTable {
 }
 
 impl PricingTable {
-    /// Trims `models` (see [`trim_litellm`]) and prices from what is kept.
+    /// Trims `models` (see [`trim_litellm`]) and prices from what is kept, with the bundled hand-maintained list.
     pub fn new(models: &Json) -> Result<Self, PricingError> {
+        Self::with_curated(models, &CURATED)
+    }
+
+    /// [`Self::new`] with another hand-maintained list: one the daily refresh downloaded.
+    pub(crate) fn with_curated(models: &Json, curated: &Json) -> Result<Self, PricingError> {
         let trimmed = trim_litellm(models)?;
         let mut index = HashMap::new();
         let mut prices = Vec::new();
@@ -388,7 +405,7 @@ impl PricingTable {
         }
         // The hand-maintained list fills gaps only: a LiteLLM entry with the same id wins. Its aliases may name its
         // own entries.
-        for (key, value) in CURATED.get("models").map_or(&[][..], Json::members) {
+        for (key, value) in curated.get("models").map_or(&[][..], Json::members) {
             if !index.contains_key(key)
                 && let Some(price) = entry(value)
             {
@@ -396,7 +413,7 @@ impl PricingTable {
                 prices.push(price);
             }
         }
-        for (key, alias) in CURATED.get("aliases").map_or(&[][..], Json::members) {
+        for (key, alias) in curated.get("aliases").map_or(&[][..], Json::members) {
             if let Some(Json::String(to)) = alias.get("to")
                 && let Some(&at) = index.get(to)
             {
@@ -405,7 +422,7 @@ impl PricingTable {
         }
         let digest = Sha256::new()
             .chain_update(trimmed.to_json_string())
-            .chain_update(CURATED.to_json_string())
+            .chain_update(curated.to_json_string())
             .finalize();
         Ok(Self {
             index,
