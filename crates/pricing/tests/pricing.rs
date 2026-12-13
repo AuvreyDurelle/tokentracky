@@ -1072,6 +1072,29 @@ mod daily_refresh {
     }
 
     #[test]
+    fn an_app_update_with_another_bundled_list_ignores_the_downloaded_one_until_the_next_refresh() {
+        let directory = tempfile::tempdir().unwrap();
+        let cache_path = cache_path(&directory);
+        let fake = Fake::table().with_curated(Ok(DOWNLOADED_LIST.to_owned()));
+        block_on(PricingRefresher::new(options(&cache_path, true, fake.clone(), &TestClock::at(25))).refresh())
+            .unwrap();
+        // As if the list had been downloaded by an app that bundled another list. Edited as text: reserialising
+        // would reorder the cached models and change their version.
+        let field = format!(r#""bundledVersion":"{}""#, bundled_table().version());
+        let cached = fs::read_to_string(&cache_path).unwrap();
+        assert!(cached.contains(&field));
+        let other = cached.replace(&field, r#""bundledVersion":"litellm:000000000000""#);
+        fs::write(&cache_path, other).unwrap();
+        let updated = PricingRefresher::new(options(&cache_path, true, fake, &TestClock::at(26)));
+        // The cached LiteLLM table still applies, with this app's bundled list.
+        assert_eq!(updated.fetched_at(), snapshot_fetched_at_ms() + 25 * 3_600_000);
+        assert_eq!(
+            updated.current().version(),
+            PricingTable::new(&synthetic(&[])).unwrap().version()
+        );
+    }
+
+    #[test]
     fn keeps_the_bundled_hand_maintained_list_when_its_download_fails_or_is_not_a_list() {
         let bundled = PricingTable::new(&synthetic(&[])).unwrap().version().to_owned();
         let replies = [

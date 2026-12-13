@@ -99,6 +99,9 @@ struct Cache {
     models: Option<Json>,
     /// The downloaded hand-maintained list; absent when the download failed and the bundled one applied.
     curated: Option<Json>,
+    /// The bundled table's version when the list was downloaded: an app update that bundles another list ignores it.
+    #[serde(rename = "bundledVersion")]
+    bundled_version: Option<String>,
 }
 
 /// Daily LiteLLM refresh with a 24-hour disk cache. The LiteLLM table and then the hand-maintained list are the only
@@ -203,6 +206,7 @@ impl<T: Transport> PricingRefresher<T> {
             fetched_at: Some(fetched_at),
             models: Some(models),
             curated,
+            bundled_version,
         }) = serde_json::from_str(&text)
         else {
             return;
@@ -211,7 +215,8 @@ impl<T: Transport> PricingRefresher<T> {
         let Some(fetched_at) = parse_ms(&fetched_at).filter(|&at| at > bundled().fetched_at) else {
             return;
         };
-        let curated = curated.filter(is_curated);
+        let curated =
+            curated.filter(|list| is_curated(list) && bundled_version.as_deref() == Some(bundled().table.version()));
         if let Ok(table) = PricingTable::with_curated(&models, curated.as_ref().unwrap_or(bundled_curated())) {
             self.table = Arc::new(table);
             self.fetched_at = fetched_at;
@@ -241,7 +246,13 @@ fn write_cache(path: &Path, fetched_at: OffsetDateTime, models: &Json, curated: 
     }
     let mut temporary = path.as_os_str().to_owned();
     temporary.push(".tmp");
-    let curated = curated.map_or_else(String::new, |list| format!(",\"curated\":{}", list.to_json_string()));
+    let curated = curated.map_or_else(String::new, |list| {
+        format!(
+            ",\"curated\":{},\"bundledVersion\":\"{}\"",
+            list.to_json_string(),
+            bundled().table.version()
+        )
+    });
     let body = format!(
         "{{\"fetchedAt\":\"{}\",\"models\":{}{curated}}}",
         iso_timestamp(fetched_at),
