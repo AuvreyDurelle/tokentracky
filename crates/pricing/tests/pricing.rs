@@ -175,7 +175,7 @@ mod bundled_snapshot {
 
     /// The version of the snapshot's LiteLLM part alone, without the hand-maintained list: `litellm:` and the first
     /// 12 hex digits of the SHA-256 of the JSON of its `models`, as the test below computes it.
-    const TYPESCRIPT_VERSION: &str = "litellm:ef76a9510112";
+    const TYPESCRIPT_VERSION: &str = "litellm:fdac3ae849ac";
 
     #[test]
     fn is_pinned_licensed_and_large_enough_to_cover_real_tool_model_ids() {
@@ -273,6 +273,32 @@ mod bundled_snapshot {
         let gemini = |t: TokenCounts| micro(&table, &t, "gemini-3-pro-preview", ToolId::Gemini);
         assert_eq!(gemini(tokens(1_000, 1_000, 0, 0)), Some(14_000));
         assert_eq!(gemini(tokens(300_000, 1_000, 0, 0)), Some(1_200_000 + 18_000));
+        // Qwen Plus: $0.40 in, $1.20 out, $0.08 cache read; above 256k prompt tokens $1.20 in, $3.60 out, $0.24 cache read.
+        let qwen = |t: TokenCounts| micro(&table, &t, "qwen-plus", ToolId::OpenCode);
+        assert_eq!(qwen(read), Some(400 + 1_200 + 80));
+        assert_eq!(qwen(tokens(300_000, 1_000, 10_000, 0)), Some(360_000 + 3_600 + 2_400));
+    }
+
+    /// Opus 5.6 and Sonnet 5.6 at Anthropic's rates per million: $4 and $2 in, $20 and $10 out, $0.20 and $0.10 cache
+    /// read, $5 and $2.50 five-minute cache write, $8 and $4 one-hour cache write.
+    #[test]
+    fn prices_claude_5_6_at_anthropics_rates() {
+        let table = bundled_table();
+        let event = TokenCounts {
+            cache_write_1h: Some(1_000),
+            ..tokens(1_000, 500, 20_000, 4_000)
+        };
+        for id in ["claude-opus-5-6", "claude-opus-5-6[1m]"] {
+            assert_eq!(
+                micro(&table, &event, id, ToolId::Claude),
+                Some(4_000 + 10_000 + 4_000 + 15_000 + 8_000),
+                "{id}"
+            );
+        }
+        assert_eq!(
+            micro(&table, &event, "claude-sonnet-5-6", ToolId::Claude),
+            Some(2_000 + 5_000 + 2_000 + 7_500 + 4_000)
+        );
     }
 
     /// GPT-6.3 Astra at OpenAI's rates, the same as GPT-6.2 Astra's: $8 in, $40 out, $0.40 cache read and $10 cache
