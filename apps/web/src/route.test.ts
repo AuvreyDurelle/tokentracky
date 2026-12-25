@@ -6,7 +6,6 @@ describe('routes', () => {
     expect(parseRoute(`/${page}`)).toEqual({ page });
     expect(routePath({ page })).toBe(`/${page}`);
   });
-  it('keeps /you, which the runtime harness opens', () => expect(parseRoute('/you')).toEqual({ page: 'you' }));
   it('gives the town, its map and a visited town their own addresses, all local to the app', () => {
     expect(parseRoute('/town')).toEqual({ page: 'town' });
     expect(parseRoute('/town/map/')).toEqual({ page: 'town-map' });

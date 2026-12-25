@@ -2173,7 +2173,7 @@ async fn without_a_listener_the_overview_waits_for_a_request() {
 
 /// Rust only. Gemini CLI's `SessionEnd` hook touches `refresh-now` in the data folder: a cycle runs within seconds,
 /// though no source is enabled and so none ran at start.
-#[tokio::test]
+#[tokio::test(start_paused = true)]
 async fn a_touched_refresh_request_runs_a_cycle_within_seconds() {
     let directory = tempfile::tempdir().unwrap();
     let app = LocalApp::open(local_options(directory.path())).unwrap();

@@ -13,6 +13,11 @@ concurrency:
   group: ci-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+env:
+  # Nobody attaches a debugger here: without debug info, test builds link faster and caches are smaller. A failing
+  # test still names its file and line.
+  CARGO_PROFILE_DEV_DEBUG: '0'
+
 jobs:
   verified:
     if: github.event_name == 'push'
@@ -116,7 +121,7 @@ jobs:
         with:
           node-version: '22'
           cache: npm
-      - run: npm ci
+      - run: npm ci --no-audit
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
@@ -191,6 +196,9 @@ jobs:
       - run: cargo clippy --workspace --all-targets -- -D warnings
       - run: cargo test --workspace --no-fail-fast
         env:
+          # The runner's C: drive is slow for the tests' SQLite databases; the workspace's drive is not.
+          TMP: ${{ runner.temp }}
+          TEMP: ${{ runner.temp }}
           TOKENTRACKY_TS_OUT: ${{ runner.temp }}/generated-types
           TOKENTRACKY_CEILINGS_OUT: ${{ runner.temp }}/generated-ceilings
 
@@ -229,7 +237,7 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           save-if: ${{ github.ref == 'refs/heads/main' }}
-      - run: npm ci
+      - run: npm ci --no-audit
       - run: npm run build --workspace=@tokentracky/web
       - run: cargo build --locked --release -p tokentracky-cli --features embed-web --target ${{ matrix.target }}
       # The runner has Visual Studio; a clean Windows has no Visual C++ runtime for the CLI to import.
@@ -254,6 +262,11 @@ jobs:
       CARGO_INCREMENTAL: '0'
     # Builds the Tauri app, Rust CLI and React resources on Apple Silicon.
     # Validate native inputs on the PR so a verified main tree can reuse the result.
+    # Each part gets a runner: one after the other, the two release builds and the tests set the length of all of CI.
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [tests, app, cli]
     runs-on: macos-15
     timeout-minutes: 40
     steps:
@@ -270,17 +283,23 @@ jobs:
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
+          key: ${{ matrix.part }}
           save-if: ${{ github.ref == 'refs/heads/main' }}
-      - run: npm ci
+      - run: npm ci --no-audit
       - run: npm run build --workspace=@tokentracky/web
-      - run: cargo clippy -p tokentracky-cli --all-targets --features embed-web -- -D warnings
-      - run: cargo test -p tokentracky-cli --features embed-web
-      - run: cargo clippy -p tokentracky-mac --all-targets -- -D warnings
-      - run: cargo test -p tokentracky-mac
+      - if: matrix.part == 'tests'
+        run: cargo clippy -p tokentracky-cli --all-targets --features embed-web -- -D warnings
+      - if: matrix.part == 'tests'
+        run: cargo test -p tokentracky-cli --features embed-web
+      - if: matrix.part == 'tests'
+        run: cargo clippy -p tokentracky-mac --all-targets -- -D warnings
+      - if: matrix.part == 'tests'
+        run: cargo test -p tokentracky-mac
         env:
           TOKENTRACKY_TS_OUT: ${{ runner.temp }}/generated-types
           TOKENTRACKY_CEILINGS_OUT: ${{ runner.temp }}/generated-ceilings
       - name: Install the pinned prebuilt Tauri CLI
+        if: matrix.part == 'app'
         run: |
           archive="$RUNNER_TEMP/cargo-tauri.zip"
           curl --fail --location --silent --show-error --retry 3 \
@@ -292,7 +311,8 @@ jobs:
           mkdir -p "$HOME/.cargo/bin"
           install -m 755 "$RUNNER_TEMP/tauri-cli/cargo-tauri" "$HOME/.cargo/bin/cargo-tauri"
           cargo tauri --version
-      - run: bash scripts/check-native-package.sh
+      - if: matrix.part != 'tests'
+        run: bash scripts/check-native-package.sh ${{ matrix.part }}
 
   mac-installer:
     needs: changes

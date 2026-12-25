@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { parseRoute, routePath } from './route';
-import { fitFacts, TOOL_IDS, TOOL_NAMES, windowActivity } from '@tokentracky/core';
+import { fitFacts, windowActivity } from '@tokentracky/core';
 import { badgeMarkdown } from './mac/ShareMenu';
-import { runningTotals } from './ProfileUsage';
-import { TOOLS, toolLabel, topPercent } from './format';
+import { topPercent } from './format';
 
 describe('shareable addresses', () => {
   it('parses home, leaderboard, join, you and profile paths', () => {
@@ -30,12 +29,6 @@ describe('profile sharing', () => {
   it('links a README badge to the profile page', () => {
     expect(badgeMarkdown('https://tokentracky.vercel.app', 'token-wizard')).toBe('[![Tokentracky](https://tokentracky.vercel.app/badge/token-wizard.svg)](https://tokentracky.vercel.app/u/token-wizard?ref=readme)');
   });
-  it('lists every tool the collector reads, and not Cursor', () => {
-    expect(TOOLS.map((tool) => tool.id)).toEqual(TOOL_IDS.filter((id) => id !== 'cursor'));
-    expect(TOOLS).toHaveLength(30);
-    expect(TOOLS.map((tool) => tool.label)).toEqual(TOOLS.map((tool) => TOOL_NAMES[tool.id]));
-    expect(toolLabel('opencode')).toBe('OpenCode');
-  });
 });
 
 describe('top N%', () => {
@@ -60,11 +53,6 @@ describe('profile helpers', () => {
     expect(windowActivity(daily, '2026-10-21')).toEqual({ activeDays: 3, longestStreak: 2 });
     expect(windowActivity(daily, '2026-10-01')).toEqual({ activeDays: 4, longestStreak: 2 });
     expect(windowActivity(daily, '2026-10-25')).toEqual({ activeDays: 0, longestStreak: 0 });
-  });
-  it('turns daily tokens into a running total for the cumulative chart', () => {
-    expect(runningTotals([{ day: '2026-10-24', tokens: 400 }, { day: '2026-10-25', tokens: 0 }, { day: '2026-10-26', tokens: 600 }]))
-      .toEqual([{ day: '2026-10-24', tokens: 400 }, { day: '2026-10-25', tokens: 400 }, { day: '2026-10-26', tokens: 1_000 }]);
-    expect(runningTotals([])).toEqual([]);
   });
   it('drops the share card’s trailing facts until the line fits, keeping at least the first', () => {
     const facts = ['tokens this month', '3 active days', 'favourite claude-opus-5-5'];

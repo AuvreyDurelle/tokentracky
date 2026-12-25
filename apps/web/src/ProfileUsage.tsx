@@ -18,12 +18,6 @@ const MONTH_SHORT = new Intl.DateTimeFormat(undefined, { month: 'short', timeZon
 const date = (day: string) => new Date(`${day}T00:00:00Z`);
 const weekend = (day: string) => [0, 6].includes(date(day).getUTCDay());
 
-/** Running totals of a daily series, so each point is everything up to and including its day. */
-export function runningTotals(points: Array<{ day: string; tokens: number }>): Array<{ day: string; tokens: number }> {
-  let sum = 0;
-  return points.map(({ day, tokens }) => ({ day, tokens: (sum += tokens) }));
-}
-
 /** Change against what came before, as "▲ 14%"; null without anything before. */
 function change(now: number, before: number): { up: boolean; text: string } | null {
   if (before <= 0) return null;

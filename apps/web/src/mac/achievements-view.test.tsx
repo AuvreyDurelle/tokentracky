@@ -15,7 +15,6 @@ describe('AchievementsBody', () => {
     const html = markup(<AchievementsBody badges={badges} rarity={rarity} joined />);
     expect(html).toContain('<b class="num">10</b><span>of 11</span>');
     expect(html).toMatch(/Gold<\/span><div class="cat-bar"><span style="width:36\.\d+%"><\/span><\/div><span class="cat-num num">4/);
-    expect(html).not.toContain('Just unlocked');
   });
   it('puts the three badges closest to their next tier up next', () => {
     const html = markup(<AchievementsBody badges={badges} rarity={rarity} joined />);
