@@ -4,7 +4,7 @@ This runbook describes the Rust/Tauri Mac release path, and the Linux and Window
 
 ## Native gate
 
-`native-macos` in CI runs on `macos-15` and builds the React resources, the Tauri application and the Rust CLI from the same checked-out commit. It also bundles and extracts an unsigned native app, verifies CLI version/arm64 architecture and bundled web resources, and runs the Mac crate's tests, clippy, formatting and packaging harnesses. This is additional to, not a replacement for, the Linux Rust and HTTP contract gates.
+`native-macos` in CI runs on `macos-15` and builds the React resources, the Tauri application and the Rust CLI from the same checked-out commit, in three parallel jobs: `tests`, `app` and `cli`. It also bundles and extracts an unsigned native app, verifies CLI version/arm64 architecture and bundled web resources, and runs the Mac crate's tests, clippy, formatting and packaging harnesses. This is additional to, not a replacement for, the Linux Rust and HTTP contract gates.
 
 The CLI is built with `--features embed-web`; release builds cannot omit the dashboard bundle. Both the native package gate and candidate script test the actual raw executable copied outside the checkout with `apps/web/dist` temporarily hidden, isolated home/data and test credential namespace. The check requires complete HTML and JS/CSS delivery, correct MIME types, SPA/API/session/traversal behavior and graceful quit. The signed candidate's exact raw bytes are checked before notarization; npm/Homebrew keep the same single executable interface. See `DISTRIBUTION.md` for the standalone check command and restoration behavior.
 

@@ -66,8 +66,9 @@ test('release builds from app cwd, gates and notarizes CLI/app/DMG, then signs s
     assert.equal(log.filter((e) => e.tool === 'standalone-cli').length, 1);
     const keychains = log.filter((e) => e.tool === 'security' && e.args[0] === 'list-keychains');
     assert.deepEqual(keychains.at(-1).args, ['list-keychains', '-d', 'user', '-s', '/Users/test/Library/Keychains/login.keychain-db', '/Users/test/custom keychain.keychain-db']);
+    // The security stub makes no keychain file, so the deletion shows only in its log.
     const temporary = keychains[1].args[4];
-    await assert.rejects(readFile(temporary), /ENOENT/);
+    assert.deepEqual(log.filter((e) => e.tool === 'security' && e.args[0] === 'delete-keychain').map((e) => e.args), [['delete-keychain', temporary]]);
     assert.match(await readFile(join(dist, 'SHA256SUMS'), 'utf8'), /tokentracky-0\.1\.0-macos-arm64\n/);
     assert.match(await readFile(join(dist, 'homebrew/Casks/tokentracky.rb'), 'utf8'), /cask "tokentracky"/);
   } finally { await rm(f.root, { recursive: true, force: true }); }

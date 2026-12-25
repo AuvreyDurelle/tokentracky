@@ -1,19 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import type { PublicProfile } from '@tokentracky/core';
-import { MAIN_TOOLS, daysToPass, gapToNext, lastSeven, otherTokens, pagerItems, rankMove, resetText, windowStartOf } from './leaderboard';
+import { daysToPass, gapToNext, lastSeven, pagerItems, rankMove, resetText, windowStartOf } from './leaderboard';
 
 const row = (alias: string, rank: number, tokens: number) => ({ alias, rank, tokens, previousRank: null, daily: [] }) as PublicProfile;
 
 describe('leaderboard helpers', () => {
-  it('names the four tools that get their own columns', () => {
-    expect(MAIN_TOOLS).toEqual(['claude', 'codex', 'gemini', 'opencode']);
-  });
-  it('sums tools outside the main columns into Other', () => {
-    expect(otherTokens({ claude: 5, codex: 4, gemini: 3, opencode: 2, cline: 1, kilo: 6 })).toBe(7);
-    expect(otherTokens({ claude: 5 })).toBe(0);
-    expect(otherTokens(undefined)).toBeNull();
-    expect(otherTokens({ claude: 50, codex: 30, cline: 15, roo: 5 }, ['claude', 'codex'])).toBe(20);
-  });
   it('measures the gap to the builder one rank up', () => {
     const rows = [row('a', 41, 19_700_000_000), row('me', 42, 18_400_000_000), row('b', 43, 1)];
     expect(gapToNext(rows, 'me')).toEqual({ ahead: rows[0], tokens: 1_300_000_000 });

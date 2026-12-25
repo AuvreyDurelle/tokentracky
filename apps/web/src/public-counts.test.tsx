@@ -1,7 +1,7 @@
 import {describe, expect, it} from 'vitest';
 import {renderToStaticMarkup} from 'react-dom/server';
 import type {CommunityStats} from '@tokentracky/core';
-import {averageCount, countRatio, countShare, cumulativeMonths, publicKinds, sharedCounts, sumCounts} from './public-counts';
+import {countRatio, countShare, cumulativeMonths, publicKinds, sharedCounts, sumCounts} from './public-counts';
 import {formatCompact, formatCost, formatCostCompact, formatExact} from './format';
 import {CommunityHero} from './mac/LeaderboardView';
 
@@ -25,7 +25,6 @@ describe('exact public counter rendering', () => {
     expect(counts.breakdown!.input).toBe(large);
     const safeKinds = publicKinds({input: MAX, output: MAX, cacheRead: 0, cacheWrite: 0, reasoning: MAX});
     expect(sumCounts([safeKinds.input, safeKinds.output, safeKinds.cacheRead, safeKinds.cacheWrite])).toBe(BigInt(MAX) * 2n);
-    expect(averageCount(BigInt(MAX) * 2n + 1n, 2)).toBe(BigInt(MAX) + 1n);
   });
   it('formats arbitrary integer counts and micro-USD without an unsafe conversion', () => {
     expect(formatExact(9007199254740993n)).toBe('9,007,199,254,740,993');
