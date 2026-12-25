@@ -16,7 +16,7 @@
     "build": "npm run build --workspace=@tokentracky/web",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "lint": "eslint .",
+    "lint": "eslint --cache --cache-strategy content --cache-location .cache/eslint/ .",
     "dev": "cargo run -p tokentracky-cli -- serve",
     "dev:web": "npm run dev --workspace=@tokentracky/web",
     "desktop": "cargo run -p tokentracky-mac",
