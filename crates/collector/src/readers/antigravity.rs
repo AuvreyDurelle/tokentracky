@@ -29,6 +29,7 @@ use serde_json::Value;
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::time::Duration;
 use tokentracky_core::{MAX_SAFE_INTEGER, ParseResult, SourceCapabilities, TokenCounts, ToolId, is_js_space};
 
 static ANTIGRAVITY: Adapter = Adapter {
@@ -148,6 +149,7 @@ fn permanent(error: &rusqlite::Error) -> bool {
 /// earlier one for the same step.
 fn read_database(path: &Path) -> rusqlite::Result<BTreeMap<u64, Generation>> {
     let db = Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX)?;
+    db.busy_timeout(Duration::from_millis(500))?;
     let mut statement = db.prepare("SELECT data FROM gen_metadata ORDER BY idx")?;
     let mut rows = statement.query([])?;
     let mut generations = BTreeMap::new();

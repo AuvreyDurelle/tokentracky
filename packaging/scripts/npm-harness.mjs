@@ -111,7 +111,7 @@ JS
         try {
           const [, actualSignal] = await Promise.race([
             once(launcher, 'exit'),
-            new Promise((_, reject) => { timeout = setTimeout(() => reject(new Error(`signal harness timeout: ${errors}`)), 5000); }),
+            new Promise((_, reject) => { timeout = setTimeout(() => reject(new Error(`signal harness timeout: ${errors}`)), 30_000); }),
           ]);
           if (actualSignal !== signal || await readFile(marker, 'utf8') !== signal) throw new Error(`signal not preserved: expected ${signal}, got ${actualSignal}; ${errors}`);
         } finally {

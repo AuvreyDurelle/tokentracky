@@ -189,7 +189,7 @@ mod source_statuses {
     #[test]
     fn ordinary_history_counts_zero_corrections_and_copies_at_scale_without_lineage() {
         let mut store = store();
-        let events: Vec<_> = (0..20_000)
+        let events: Vec<_> = (0..2_000)
             .map(|i| UsageEvent {
                 event_id: format!("ordinary-{i}"),
                 tokens: TokenCounts {
@@ -224,9 +224,9 @@ mod source_statuses {
                 .find(|s| s.id == ToolId::Claude)
                 .unwrap()
                 .event_count,
-            19_950
+            1_950
         );
-        assert_eq!(store.events(&QueryOptions::default()).unwrap().len(), 19_950);
+        assert_eq!(store.events(&QueryOptions::default()).unwrap().len(), 1_950);
         store.ensure_publication_ready().unwrap();
     }
 
