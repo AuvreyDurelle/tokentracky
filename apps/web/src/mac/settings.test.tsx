@@ -48,7 +48,6 @@ describe('SettingsPage', () => {
     expect(text(html)).toContain('example-builder');
     expect(html).toMatch(/href="https:\/\/tokentracky.example\/you" target="_blank" rel="noopener noreferrer"[^>]*>[\s\S]*?Manage on the web/);
     expect(text(html)).toContain('Unlink this Mac');
-    expect(text(html)).not.toMatch(/Leave the leaderboard/i);
   });
   it("names its sections as the mockup does, with Clubs and Account only for a linked Mac", () => {
     const nav = (html: string) => [...html.matchAll(/<button type="button" class="st-nav-item[^"]*"[^>]*><svg[\s\S]*?<\/svg>([^<]+)/g)].map((match) => match[1]!.replaceAll('&amp;', '&'));

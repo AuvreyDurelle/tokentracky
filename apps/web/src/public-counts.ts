@@ -60,9 +60,3 @@ export function countShare(part: bigint, whole: bigint): string {
   const tenths = (part * 1000n + whole / 2n) / whole;
   return `${tenths / 10n}.${tenths % 10n}%`;
 }
-
-export function averageCount(total: bigint, members: number): bigint {
-  if (members <= 0) return 0n;
-  const divisor = BigInt(members);
-  return (total + divisor / 2n) / divisor;
-}

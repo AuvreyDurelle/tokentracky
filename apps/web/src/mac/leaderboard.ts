@@ -6,12 +6,6 @@ const HOUR_MS = 3_600_000;
 /** The tools with a column of their own; every other tool adds up into Other. */
 export const MAIN_TOOLS = ['claude', 'codex', 'gemini', 'opencode'] as const satisfies readonly ToolId[];
 
-/** Tokens from tools outside the columns, the main ones unless given; null when the builder doesn't share a tool split. */
-export function otherTokens(toolTokens: Partial<Record<ToolId, number>> | undefined, columns: readonly ToolId[] = MAIN_TOOLS): number | null {
-  if (!toolTokens) return null;
-  return Object.entries(toolTokens).reduce((sum, [tool, tokens]) => (columns as readonly string[]).includes(tool) ? sum : sum + (tokens ?? 0), 0);
-}
-
 /** The builder one rank above `me` and the tokens between you; null when `me` leads or either is missing. */
 export function gapToNext(rows: readonly PublicProfile[], me: string): { ahead: PublicProfile; tokens: number } | null {
   const mine = rows.find((row) => row.alias === me);

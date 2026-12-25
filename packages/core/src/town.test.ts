@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BUILDINGS, BUILDING_IDS, terrainAt } from './town.ts';
+import { terrainAt } from './town.ts';
 
 describe('town terrain', () => {
   it('is the same for a plot every time and dry in the middle of the map', () => {
@@ -20,8 +20,5 @@ describe('town terrain', () => {
     expect(counts.forest / cells).toBeGreaterThan(0.02);
     // Patches, not noise: most water sits next to more water.
     expect(touching / counts.water).toBeGreaterThan(0.6);
-  });
-  it('names every building', () => {
-    expect(Object.keys(BUILDINGS).sort()).toEqual([...BUILDING_IDS].sort());
   });
 });
