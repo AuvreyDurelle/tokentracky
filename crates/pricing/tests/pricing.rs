@@ -279,6 +279,51 @@ mod bundled_snapshot {
         assert_eq!(qwen(tokens(300_000, 1_000, 10_000, 0)), Some(360_000 + 3_600 + 2_400));
     }
 
+    /// Ids the leaderboard held without a price: Antigravity's names for Google's models, an Ollama cloud tag and a model
+    /// that only runs locally.
+    #[test]
+    fn prices_the_ids_tools_give_published_models() {
+        let table = bundled_table();
+        let read = tokens(1_000, 1_000, 1_000, 0);
+        for (id, tool, micros) in [
+            ("gemini-3.8-flash-n", ToolId::Antigravity, 750 + 3_750 + 75),
+            ("gemini-4-argon-trial", ToolId::Antigravity, 4_000 + 20_000 + 200),
+            ("gemini-4-helium", ToolId::Antigravity, 1_500 + 7_500 + 75),
+            ("google/gemini-helium", ToolId::OpenCode, 1_500 + 7_500 + 75),
+            ("gemini-4-hydrogen-tiered", ToolId::Antigravity, 1_500 + 7_500 + 75),
+            ("gemini-3-pro", ToolId::Antigravity, 2_000 + 12_000 + 200),
+            ("kimi-k2.5:cloud", ToolId::OpenClaw, 600 + 3_000 + 100),
+            ("nemotron-3-nano-4b", ToolId::OpenClaw, 0),
+        ] {
+            assert_eq!(micro(&table, &read, id, tool), Some(micros), "{id}");
+        }
+        // Another variant's name does not inherit a price.
+        assert_eq!(micro(&table, &read, "gemini-3.8-flash-z", ToolId::Antigravity), None);
+        assert_eq!(micro(&table, &read, "unknown", ToolId::Antigravity), None);
+    }
+
+    /// Freebuff's own models at the rates others sell them for; it charges nothing itself.
+    #[test]
+    fn prices_the_models_freebuff_serves() {
+        let table = bundled_table();
+        let million = tokens(1_000_000, 1_000_000, 1_000_000, 0);
+        for (id, micros) in [
+            ("deepseek/deepseek-v4-flash", 300_000 + 1_200_000 + 6_000),
+            ("deepseek-v4.1-flash", 300_000 + 1_200_000 + 6_000),
+            ("mimo-v2.6-flash", 140_000 + 280_000 + 2_800),
+            ("upstage/solar-pro4", 150_000 + 600_000 + 30_000),
+            ("upstage/solar-mini4", 30_000 + 120_000 + 3_000),
+            ("beam-1.0", 125_000 + 400_000 + 15_000),
+            ("nemotron-3.5-lightning", 50_000 + 160_000 + 10_000),
+            ("ling-3.1-flash", 400_000 + 1_200_000 + 80_000),
+        ] {
+            assert_eq!(micro(&table, &million, id, ToolId::Freebuff), Some(micros), "{id}");
+        }
+        assert!(table.has("claude-haiku-5-5", ToolId::Freebuff));
+        // No published price.
+        assert_eq!(micro(&table, &million, "glyph-cluster", ToolId::Freebuff), None);
+    }
+
     /// Opus 5.6 and Sonnet 5.6 at Anthropic's rates per million: $4 and $2 in, $20 and $10 out, $0.20 and $0.10 cache
     /// read, $5 and $2.50 five-minute cache write, $8 and $4 one-hour cache write.
     #[test]
