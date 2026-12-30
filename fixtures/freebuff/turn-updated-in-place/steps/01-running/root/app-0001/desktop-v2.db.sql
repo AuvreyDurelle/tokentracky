@@ -7,4 +7,6 @@ INSERT INTO threads VALUES('t-1','p1','/work/app','PRIVATE_TITLE','codebuff','m-
 INSERT INTO threads VALUES('t-2','p1','/work/app','PRIVATE_TITLE','codebuff','m-8db1ccbba6',NULL,NULL,NULL,1792483200000,1796112000000);
 INSERT INTO messages VALUES(1,'t-1','assistant','[{"kind":"text","text":"PRIVATE_TEXT"}]','[]','{"context": {"usedTokens": 999999}, "usage": {"inputTokens": 3000, "cachedInputTokens": 0, "outputTokens": 100, "totalTokens": 3100}, "costUsd": 0, "usageIncomplete": 1}',NULL,1796115600000);
 INSERT INTO messages VALUES(2,'t-2','assistant','[{"kind":"text","text":"PRIVATE_TEXT"}]','[]','{"context": {"usedTokens": 999999}, "usage": {"inputTokens": 400, "cachedInputTokens": 0, "outputTokens": 40, "totalTokens": 440}, "costUsd": 0, "usageIncomplete": 0}',NULL,1796119200000);
+INSERT INTO threads VALUES('t-3','p1','/work/app','PRIVATE_TITLE','codebuff','m-8db1ccbba6',NULL,NULL,'t-1',1792483200000,1796112000000);
+INSERT INTO messages VALUES(3,'t-3','assistant','[{"kind":"text","text":"PRIVATE_TEXT"}]','[]','{"context": {"usedTokens": 999999}, "usage": {"inputTokens": 3000, "cachedInputTokens": 0, "outputTokens": 100, "totalTokens": 3100}, "costUsd": 0, "usageIncomplete": 1}',NULL,1796115600000);
 COMMIT;

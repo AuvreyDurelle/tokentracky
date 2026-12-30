@@ -366,9 +366,6 @@ pub(crate) struct EventMap {
     index: HashMap<String, usize>,
 }
 impl EventMap {
-    pub(crate) fn contains(&self, event_id: &str) -> bool {
-        self.index.contains_key(event_id)
-    }
     pub(crate) fn insert(&mut self, event: UsageEvent) {
         match self.index.get(&event.event_id) {
             Some(&at) => self.events[at] = event,

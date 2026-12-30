@@ -1,0 +1,4 @@
+"tool","model","timestamp","project","session","input","output","cache_read","cache_write","reasoning","total","cost_microusd"
+"freebuff","deepseek-v4.1-flash","2026-12-01T11:00:00.000Z","/work/app","t-3","3000","100","0","0","0","3100",""
+"freebuff","deepseek-v4.1-flash","2026-12-01T09:00:00.000Z","/work/app","t-1","3000","250","5000","0","0","8250",""
+"freebuff","deepseek-v4.1-flash","2026-12-01T10:00:00.000Z","/work/app","t-2","400","40","0","0","0","440",""

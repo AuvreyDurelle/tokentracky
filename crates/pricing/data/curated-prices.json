@@ -147,7 +147,7 @@
       "source": "https://www.alibabacloud.com/help/en/model-studio/model-pricing: International rates without thinking, up to and above 256K input tokens; cache reads at the implicit cache's 20% of input (https://www.alibabacloud.com/help/en/model-studio/context-cache). LiteLLM's dashscope/qwen-plus now holds only a tiered_pricing list, which the table does not read.",
       "checked": "2026-12-21"
     },
-    "gemini-helium": {
+    "gemini/gemini-helium": {
       "input_cost_per_token": 1.5e-6,
       "output_cost_per_token": 7.5e-6,
       "cache_read_input_token_cost": 7.5e-8,
@@ -216,7 +216,7 @@
     "grok-4-1-fast-reasoning": {"to": "vertex_ai/xai/grok-4.1-fast-reasoning", "source": "LiteLLM commit 2590f641f5c8dca9127deed2a90dd44bc3cd05aa: preserved Grok 4.1 Fast Vertex rates under the corresponding provider-prefixed id", "checked": "2026-10-26"},
     "grok-4-1-fast-non-reasoning": {"to": "vertex_ai/xai/grok-4.1-fast-non-reasoning", "source": "LiteLLM commit 2590f641f5c8dca9127deed2a90dd44bc3cd05aa: preserved Grok 4.1 Fast Vertex rates under the corresponding provider-prefixed id", "checked": "2026-10-26"},
     "gemini-4-helium": {
-      "to": "gemini-helium",
+      "to": "gemini/gemini-helium",
       "source": "Gemini Helium's other id (https://docs.openclaw.ai/providers/google)",
       "checked": "2026-12-29"
     },

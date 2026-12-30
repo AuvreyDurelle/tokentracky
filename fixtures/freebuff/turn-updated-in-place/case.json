@@ -1,5 +1,5 @@
 {
-  "description": "A running turn's usage grows in its row: the finished turn replaces it. A deleted chat stays counted.",
+  "description": "A running turn's usage grows in its row: the finished turn replaces it. A deleted chat stays counted, and a fork's unfinished copy of its turn does not replace the finished one.",
   "now": "2026-12-20T12:00:00.000Z",
   "rustOnly": true
 }

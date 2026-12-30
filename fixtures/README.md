@@ -248,7 +248,7 @@ Keep this inventory aligned with the `description` in each `case.json`.
 | Case | Steps | What it covers |
 | --- | --- | --- |
 | `desktop-turns` | 1 | Each turn of Freebuff's own agent counts from its metrics, in every project's database: input includes the cached prompt, output includes reasoning, a total must be input plus output, and context size is not usage. A turn with incomplete usage counts what it reports. Claude Code tabs, cloud runs, a fork's copied turn, turns without usage and caches above input are not counted. A model key is named as Freebuff publishes it, the renamed one by date; a handle is unknown. An older database without the later columns is read too. Rust only. |
-| `turn-updated-in-place` | 2 | A running turn's usage grows in its row: the finished turn replaces it. A deleted chat stays counted. Rust only. |
+| `turn-updated-in-place` | 3 | A running turn's usage grows in its row: the finished turn replaces it. A deleted chat stays counted, and a fork's unfinished copy of its turn does not replace the finished one. Rust only. |
 
 ### gemini
 

@@ -6,7 +6,7 @@
 
 **Waste tokens, not time.**
 
-The public leaderboard for AI coding tokens. Tokentracky reads the usage records that **29 AI coding tools** already keep, shows you your numbers privately in a menu-bar app, and ranks you on [tokentracky.com](https://tokentracky.com) once you join.<br/>Token counts only: never prompts, code or project names.
+The public leaderboard for AI coding tokens. Tokentracky reads the usage records that **30 AI coding tools** already keep, shows you your numbers privately in a menu-bar app, and ranks you on [tokentracky.com](https://tokentracky.com) once you join.<br/>Token counts only: never prompts, code or project names.
 
 [![Latest release](https://img.shields.io/github/v/release/AuvreyDurelle/tokentracky?color=4f56b8&label=release)](https://github.com/AuvreyDurelle/tokentracky/releases/latest)
 [![npm](https://img.shields.io/npm/v/tokentracky?color=4f56b8&logo=npm&logoColor=white)](https://www.npmjs.com/package/tokentracky)
@@ -43,7 +43,7 @@ Logs are read where they are, databases read-only. Your usage stays on your comp
 </td>
 <td width="33%" valign="top">
 
-**29 tools**<br/>
+**30 tools**<br/>
 Claude Code, Codex, Gemini CLI, GitHub Copilot, OpenCode, Cline, Grok Build and 23 more. History you already have counts the moment you join.
 
 </td>

@@ -141,7 +141,7 @@ fn turn(row: &Object, threads: &HashMap<String, Thread>) -> Counted<Option<Usage
     )
 }
 
-fn read(path: &Path, _known: &[UsageEvent]) -> rusqlite::Result<ParseResult> {
+fn read(path: &Path, known: &[UsageEvent]) -> rusqlite::Result<ParseResult> {
     let db = open(path)?;
     let (mut events, mut diagnostics) = (EventMap::default(), Vec::new());
     // The app creates the file before its tables.
@@ -149,6 +149,11 @@ fn read(path: &Path, _known: &[UsageEvent]) -> rusqlite::Result<ParseResult> {
         && has(&db, "messages", &["seq", "thread_id", "role", "metrics_json", "ts"])?
     {
         let threads = threads(&db)?;
+        // The thread each turn was counted under: a copy never replaces the turn it was made from, even once that is gone.
+        let mut counted: HashMap<String, String> = known
+            .iter()
+            .map(|event| (event.event_id.clone(), event.session_id.clone()))
+            .collect();
         let local = if has(&db, "messages", &["request_id"])? {
             "coalesce(request_id, '') NOT LIKE 'cloud:%'"
         } else {
@@ -160,9 +165,11 @@ fn read(path: &Path, _known: &[UsageEvent]) -> rusqlite::Result<ParseResult> {
             let mut kept = Vec::new();
             let row = record(row)?;
             keep(turn(&row, &threads), &mut kept, &mut diagnostics);
-            // A copy never replaces the turn it was made from.
             for event in kept {
-                if event.session_id == origin(&threads, &event.session_id) || !events.contains(&event.event_id) {
+                let first = counted
+                    .entry(event.event_id.clone())
+                    .or_insert_with(|| event.session_id.clone());
+                if *first == event.session_id {
                     events.insert(event);
                 }
             }

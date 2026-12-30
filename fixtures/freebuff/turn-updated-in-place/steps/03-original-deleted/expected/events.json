@@ -1,0 +1,50 @@
+[
+  {
+    "costMicrousd": null,
+    "eventId": "freebuff:a5014c7393c5fe65229d88126c0a02b8b80d5594ebb95662ff8db049789ce8bf",
+    "model": "deepseek-v4.1-flash",
+    "occurredAt": "2026-12-01T11:00:00.000Z",
+    "pricingVersion": null,
+    "project": "/work/app",
+    "sessionId": "t-3",
+    "tokens": {
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "input": 3000,
+      "output": 100
+    },
+    "tool": "freebuff"
+  },
+  {
+    "costMicrousd": null,
+    "eventId": "freebuff:df71d43be093d2baa47bdeb8c74c11e61ac33fa36960ffb6fe6b66cb64c5c280",
+    "model": "deepseek-v4.1-flash",
+    "occurredAt": "2026-12-01T09:00:00.000Z",
+    "pricingVersion": null,
+    "project": "/work/app",
+    "sessionId": "t-1",
+    "tokens": {
+      "cacheRead": 5000,
+      "cacheWrite": 0,
+      "input": 3000,
+      "output": 250
+    },
+    "tool": "freebuff"
+  },
+  {
+    "costMicrousd": null,
+    "eventId": "freebuff:e79a0405259d67731acd12015feabbb8f72464926127e44333cd2ad21c84f683",
+    "model": "deepseek-v4.1-flash",
+    "occurredAt": "2026-12-01T10:00:00.000Z",
+    "pricingVersion": null,
+    "project": "/work/app",
+    "sessionId": "t-2",
+    "tokens": {
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "input": 400,
+      "output": 40
+    },
+    "tool": "freebuff"
+  }
+]
