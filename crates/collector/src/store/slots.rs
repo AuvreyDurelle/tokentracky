@@ -509,6 +509,23 @@ pub(super) fn read(db: &Connection, since: Option<i64>, until: Option<i64>) -> R
     Ok(slots)
 }
 
+/// Every saved slot row, summed without the events in `excluded`.
+pub(super) fn read_without(db: &Connection, excluded: &HashSet<String>) -> Result<Vec<Slot>> {
+    if excluded.is_empty() {
+        return read(db, None, None);
+    }
+    let mut statement = db.prepare("SELECT slot,day,tool,model,session_id,project,* FROM usage_counted")?;
+    let mut rows = statement.query([])?;
+    let mut fold = Fold::default();
+    while let Some(row) = rows.next()? {
+        let event = read_counted(row, key(row)?)?;
+        if !excluded.contains(&event.id) {
+            fold.add(&event);
+        }
+    }
+    Ok(fold.0.into_values().collect())
+}
+
 /// The saved counted events by tool.
 pub(super) fn counts(db: &Connection) -> Result<HashMap<ToolId, u64>> {
     let mut statement = db.prepare_cached("SELECT tool,SUM(events) FROM usage_slots GROUP BY tool")?;

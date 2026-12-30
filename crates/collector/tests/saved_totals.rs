@@ -1,9 +1,10 @@
 //! The saved totals each write keeps up to date read the same as totals built afresh from the events, and as the
 //! events themselves.
 use serde_json::{Value, json};
+use std::collections::BTreeMap;
 use time::OffsetDateTime;
 use time::macros::datetime;
-use tokentracky_collector::store::{FileCheckpoint, PricedCost, Pricer, QueryOptions, UsageStore};
+use tokentracky_collector::store::{FileCheckpoint, PricedCost, Pricer, PublicationOptions, QueryOptions, UsageStore};
 use tokentracky_core::{CostParts, TokenCounts, ToolId, UsageEvent, total_tokens};
 
 const EMPTY_DIGEST: &str = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
@@ -115,6 +116,39 @@ fn check(store: &mut UsageStore, step: &str, rate: u64, version: &mut u32) {
         json!(costs.filter(|_| !events.is_empty())),
         "after {step}"
     );
+    published(store, step, &events);
+}
+/// What is published, by day, tool and model, is the events' own too.
+fn published(store: &mut UsageStore, step: &str, events: &[UsageEvent]) {
+    let options = PublicationOptions {
+        share_tools: true,
+        share_cost: true,
+        share_models: true,
+        ..PublicationOptions::default()
+    };
+    let mut expected: BTreeMap<_, (u64, u64, Option<u64>)> = BTreeMap::new();
+    for event in events {
+        let day = event.occurred_at.as_ref().map(|at| at[..10].to_owned());
+        let total = expected
+            .entry((day, json!(event.tool).to_string(), event.model.clone()))
+            .or_insert((0, 0, Some(0)));
+        total.0 += total_tokens(&event.tokens);
+        total.1 += event.tokens.input;
+        total.2 = total.2.zip(event.cost_microusd).map(|(a, b)| a + b);
+    }
+    let buckets = store.project_public_buckets(&options).unwrap();
+    let read: BTreeMap<_, _> = buckets
+        .into_iter()
+        .filter(|bucket| bucket.tokens > 0) // One that lost its events stays, at zero.
+        .map(|bucket| {
+            let input = bucket.breakdown.unwrap().input;
+            (
+                (bucket.day, json!(bucket.tool).to_string(), bucket.model.unwrap()),
+                (bucket.tokens, input, bucket.cost_microusd),
+            )
+        })
+        .collect();
+    assert_eq!(read, expected, "after {step}");
 }
 
 #[test]

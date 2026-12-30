@@ -202,29 +202,6 @@ fn parse<T: for<'de> Deserialize<'de>>(text: String) -> Result<T> {
 fn sum(values: impl IntoIterator<Item = u64>) -> Result<u64> {
     checked_sum(values).map_err(|_| StoreError::AggregateCounterOverflow)
 }
-fn tokens(events: &[&UsageEvent]) -> Result<u64> {
-    sum(events.iter().map(|event| total_tokens(&event.tokens)))
-}
-/// The events' tokens by kind (`breakdown` on every summary type); `total_tokens` of it is [`tokens`]. Reasoning is
-/// always given; the 1-hour cache-write part only when there is one.
-fn kinds(events: &[&UsageEvent]) -> Result<TokenCounts> {
-    let kind = |count: fn(&TokenCounts) -> u64| sum(events.iter().map(|event| count(&event.tokens)));
-    let cache_write_1h = kind(|tokens| tokens.cache_write_1h.unwrap_or(0))?;
-    Ok(TokenCounts {
-        input: kind(|tokens| tokens.input)?,
-        output: kind(|tokens| tokens.output)?,
-        cache_read: kind(|tokens| tokens.cache_read)?,
-        cache_write: kind(|tokens| tokens.cache_write)?,
-        reasoning: Some(kind(|tokens| tokens.reasoning.unwrap_or(0))?),
-        cache_write_1h: (cache_write_1h > 0).then_some(cache_write_1h),
-    })
-}
-fn cost(events: &[&UsageEvent]) -> Result<Option<u64>> {
-    if events.is_empty() || events.iter().any(|event| event.cost_microusd.is_none()) {
-        return Ok(None);
-    }
-    sum(events.iter().filter_map(|event| event.cost_microusd)).map(Some)
-}
 /// An event's cost from the table, its parts, and the table version that priced it. Grok Build reports what xAI billed
 /// each prompt, every long-context rate included: that cost stands, with no table version, split by
 /// kind in the shares the table gives them (`None` where the table has no price for the model, which leaves the
@@ -258,52 +235,27 @@ fn scaled(parts: CostParts, total: u64) -> CostParts {
         cache_savings: share(u128::from(parts.cache_savings)),
     }
 }
-/// Groups in order of first appearance, as a JavaScript `Map` keeps them.
-fn group<'a, K: Eq + Hash + Clone>(
-    events: impl IntoIterator<Item = &'a UsageEvent>,
-    key: impl Fn(&UsageEvent) -> K,
-) -> Vec<(K, Vec<&'a UsageEvent>)> {
-    let mut index = HashMap::<K, usize>::new();
-    let mut groups: Vec<(K, Vec<&'a UsageEvent>)> = Vec::new();
-    for event in events {
-        let id = key(event);
-        match index.get(&id) {
-            Some(&at) => groups[at].1.push(event),
-            None => {
-                index.insert(id.clone(), groups.len());
-                groups.push((id, vec![event]));
-            }
-        }
-    }
-    groups
-}
 /// Tokens per UTC hour and tool, `tool` as the day buckets name it, for the 24 whole hours before `now` and the hour
 /// under way. The host sums whole hours, so the hour under way counts once it has ended.
 fn public_hours(
-    events: &[UsageEvent],
+    rows: &[slots::Dated],
     now: OffsetDateTime,
-    tool: impl Fn(&UsageEvent) -> BucketTool,
+    tool: impl Fn(&slots::Dated) -> BucketTool,
 ) -> Result<Vec<PublicHour>> {
     const HOUR: i64 = 3_600_000;
     let current = (now.unix_timestamp_nanos().div_euclid(1_000_000) as i64).div_euclid(HOUR) * HOUR;
-    let hour = |event: &UsageEvent| {
-        event
-            .occurred_at
-            .as_deref()
-            .and_then(timestamp_ms)
-            .map(|at| at.div_euclid(HOUR) * HOUR)
-    };
-    let recent = events
+    let hour = |row: &slots::Dated| row.slot.key.slot.map(|at| at.div_euclid(HOUR) * HOUR);
+    let recent = rows
         .iter()
-        .filter(|event| hour(event).is_some_and(|at| (current - 24 * HOUR..=current).contains(&at)));
-    let mut hours = group(recent, |event| (hour(event).unwrap_or_default(), tool(event)))
+        .filter(|row| hour(row).is_some_and(|at| (current - 24 * HOUR..=current).contains(&at)));
+    let mut hours = slots::totals_by(recent, |row| (hour(row).unwrap_or_default(), tool(row)))?
         .into_iter()
-        .map(|((at, tool), items)| {
+        .map(|((at, tool), totals)| {
             let at = Timestamp::from_millisecond(at).map_err(|_| StoreError::InvalidQueryRange)?;
             Ok(PublicHour {
                 hour: format!("{at:.3}"),
                 tool,
-                tokens: tokens(&items)?,
+                tokens: totals.tokens()?,
             })
         })
         .collect::<Result<Vec<_>>>()?;
@@ -1666,7 +1618,7 @@ impl UsageStore {
     pub fn project_public_buckets(&mut self, options: &PublicationOptions) -> Result<Vec<PublicBucket>> {
         Ok(self.project_publication(options, OffsetDateTime::now_utc())?.0)
     }
-    /// The day buckets and, from the same events, the hours for the leaderboard's 24-hour column as of `now`.
+    /// The day buckets and, from the same saved totals, the hours for the leaderboard's 24-hour column as of `now`.
     fn project_publication(
         &mut self,
         options: &PublicationOptions,
@@ -1678,11 +1630,14 @@ impl UsageStore {
         self.ensure_publication_ready()?;
         let excluded = self.publication_exclusions()?;
         let start = options.history_start.as_deref();
-        let events: Vec<UsageEvent> = self
-            .events(&QueryOptions::default())?
+        self.saved_slots(true)?;
+        let rows: Vec<slots::Dated> = slots::read_without(&self.db, &excluded)?
             .into_iter()
-            .filter(|event| !excluded.contains(&event.event_id))
-            .filter(|event| start.is_none_or(|start| day(event).is_some_and(|day| day >= start)))
+            .map(|slot| slots::Dated {
+                day: slot.key.day.clone(),
+                slot,
+            })
+            .filter(|row| start.is_none_or(|start| row.day.as_deref().is_some_and(|day| day >= start)))
             .collect();
         let models = options.share_models;
         // Without model sharing the scope (and so every revision) is what it was before models existed.
@@ -1692,42 +1647,38 @@ impl UsageStore {
             json!([start, options.share_tools, options.share_cost])
         })?;
         // A model id that is not publishable as logged (free text, separators) is published as `other`.
-        let model = |event: &UsageEvent| {
-            if is_public_model(&event.model) {
-                event.model.clone()
-            } else {
-                "other".to_owned()
-            }
+        let model = |row: &slots::Dated| {
+            models.then(|| {
+                if is_public_model(&row.slot.key.model) {
+                    row.slot.key.model.clone()
+                } else {
+                    "other".to_owned()
+                }
+            })
         };
-        let tool = |event: &UsageEvent| {
+        let tool = |row: &slots::Dated| {
             if options.share_tools {
-                BucketTool::Tool(event.tool)
+                BucketTool::Tool(row.slot.key.tool)
             } else {
                 BucketTool::All
             }
         };
-        let hours = public_hours(&events, now, tool)?;
-        let key = |event: &UsageEvent| {
-            let model = if models {
-                format!("|{}", model(event))
-            } else {
-                String::new()
-            };
-            format!("{}|{}{model}", day(event).unwrap_or("unknown"), text(tool(event)))
-        };
-        let mut drafts = group(&events, key)
+        let hours = public_hours(&rows, now, tool)?;
+        let mut drafts = slots::totals_by(&rows, |row| (row.day.clone(), tool(row), model(row)))?
             .into_iter()
-            .map(|(key, items)| {
+            .map(|((day, tool, model), totals)| {
+                let suffix = model.as_ref().map(|model| format!("|{model}")).unwrap_or_default();
+                let key = format!("{}|{}{suffix}", day.as_deref().unwrap_or("unknown"), text(tool));
                 let bucket = PublicBucket {
-                    day: day(items[0]).map(str::to_owned),
-                    tool: tool(items[0]),
-                    model: models.then(|| model(items[0])),
-                    tokens: tokens(&items)?,
-                    cost_microusd: if options.share_cost { cost(&items)? } else { None },
+                    day,
+                    tool,
+                    model,
+                    tokens: totals.tokens()?,
+                    cost_microusd: totals.cost().filter(|_| options.share_cost),
                     revision: 0,
                     breakdown: Some(TokenCounts {
                         cache_write_1h: None,
-                        ..kinds(&items)?
+                        ..totals.breakdown()
                     }),
                 };
                 Ok((key, bucket))
@@ -1770,7 +1721,7 @@ impl UsageStore {
                         tokens: 0,
                         cost_microusd: None,
                         revision: 0,
-                        breakdown: Some(kinds(&[])?),
+                        breakdown: Some(slots::Totals::default().breakdown()),
                     };
                     drafts.push((old_key.clone(), bucket));
                 }
