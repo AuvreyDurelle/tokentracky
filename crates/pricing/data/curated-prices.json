@@ -147,13 +147,6 @@
       "source": "https://www.alibabacloud.com/help/en/model-studio/model-pricing: International rates without thinking, up to and above 256K input tokens; cache reads at the implicit cache's 20% of input (https://www.alibabacloud.com/help/en/model-studio/context-cache). LiteLLM's dashscope/qwen-plus now holds only a tiered_pricing list, which the table does not read.",
       "checked": "2026-12-21"
     },
-    "gemini/gemini-helium": {
-      "input_cost_per_token": 1.5e-6,
-      "output_cost_per_token": 7.5e-6,
-      "cache_read_input_token_cost": 7.5e-8,
-      "source": "https://aistudio.google.com/docs/pricing",
-      "checked": "2026-12-29"
-    },
     "solar-pro4": {
       "input_cost_per_token": 1.5e-7,
       "output_cost_per_token": 6e-7,
