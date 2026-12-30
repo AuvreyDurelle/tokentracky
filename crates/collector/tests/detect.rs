@@ -356,4 +356,12 @@ fn lists_the_phase_6_tools_honouring_their_own_home_overrides() {
             "/Users/ada/.t3/userdata/providers/antigravity",
         ]
     );
+    assert_eq!(
+        one(&[], ToolId::Freebuff),
+        ["/Users/ada/.config/freebuff-desktop/projects"]
+    );
+    assert_eq!(
+        one(&[("XDG_CONFIG_HOME", "/x")], ToolId::Freebuff),
+        ["/x/freebuff-desktop/projects"]
+    );
 }

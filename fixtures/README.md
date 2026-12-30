@@ -243,6 +243,13 @@ Keep this inventory aligned with the `description` in each `case.json`.
 | `event-records-and-cache-writes` | 1 | Token counts written as event records (with their sequence numbers) and as event_msg records are both read and differenced; cache writes leave input as they are inside it, cache reads too; the model is the one that answered, else the one requested; a replayed count and null info add nothing. Rust only. |
 | `unknown-model-copies-and-impossible-caches` | 1 | A token count naming no model (and no turn context) stays unknown, never taken from Codex nearby; a copied rollout counts once; cache reads and writes larger than input are rejected with invalid_counters. Rust only. |
 
+### freebuff
+
+| Case | Steps | What it covers |
+| --- | --- | --- |
+| `desktop-turns` | 1 | Each turn of Freebuff's own agent counts from its metrics, in every project's database: input includes the cached prompt, output includes reasoning, a total must be input plus output, and context size is not usage. A turn with incomplete usage counts what it reports. Claude Code tabs, cloud runs, a fork's copied turn, turns without usage and caches above input are not counted. A model key is named as Freebuff publishes it, the renamed one by date; a handle is unknown. An older database without the later columns is read too. Rust only. |
+| `turn-updated-in-place` | 3 | A running turn's usage grows in its row: the finished turn replaces it. A deleted chat stays counted, and a fork's unfinished copy of its turn does not replace the finished one. Rust only. |
+
 ### gemini
 
 | Case | Steps | What it covers |

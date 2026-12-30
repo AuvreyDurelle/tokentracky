@@ -1,0 +1,48 @@
+[
+  {
+    "breakdown": {
+      "cacheRead": 11500,
+      "cacheWrite": 0,
+      "input": 9500,
+      "output": 1047,
+      "reasoning": 200
+    },
+    "costMicrousd": null,
+    "daily": [
+      {
+        "day": "2026-11-01",
+        "tokens": 110
+      },
+      {
+        "day": "2026-11-20",
+        "tokens": 21717
+      },
+      {
+        "day": "2026-11-21",
+        "tokens": 220
+      }
+    ],
+    "name": "/work/app",
+    "sessions": 6,
+    "tokens": 22047
+  },
+  {
+    "breakdown": {
+      "cacheRead": 100,
+      "cacheWrite": 0,
+      "input": 400,
+      "output": 25,
+      "reasoning": 0
+    },
+    "costMicrousd": null,
+    "daily": [
+      {
+        "day": "2026-11-20",
+        "tokens": 525
+      }
+    ],
+    "name": "/work/site",
+    "sessions": 1,
+    "tokens": 525
+  }
+]

@@ -1,0 +1,266 @@
+{
+  "tools=off,cost=off,models=off,history=2026-10-21": [
+    {
+      "breakdown": {
+        "cacheRead": 5000,
+        "cacheWrite": 0,
+        "input": 6400,
+        "output": 390,
+        "reasoning": 0
+      },
+      "costMicrousd": null,
+      "day": "2026-12-01",
+      "revision": 37,
+      "tokens": 11790,
+      "tool": "all"
+    }
+  ],
+  "tools=off,cost=off,models=off,history=none": [
+    {
+      "breakdown": {
+        "cacheRead": 5000,
+        "cacheWrite": 0,
+        "input": 6400,
+        "output": 390,
+        "reasoning": 0
+      },
+      "costMicrousd": null,
+      "day": "2026-12-01",
+      "revision": 38,
+      "tokens": 11790,
+      "tool": "all"
+    }
+  ],
+  "tools=off,cost=off,models=on,history=2026-10-21": [
+    {
+      "breakdown": {
+        "cacheRead": 5000,
+        "cacheWrite": 0,
+        "input": 6400,
+        "output": 390,
+        "reasoning": 0
+      },
+      "costMicrousd": null,
+      "day": "2026-12-01",
+      "model": "deepseek-v4.1-flash",
+      "revision": 39,
+      "tokens": 11790,
+      "tool": "all"
+    }
+  ],
+  "tools=off,cost=off,models=on,history=none": [
+    {
+      "breakdown": {
+        "cacheRead": 5000,
+        "cacheWrite": 0,
+        "input": 6400,
+        "output": 390,
+        "reasoning": 0
+      },
+      "costMicrousd": null,
+      "day": "2026-12-01",
+      "model": "deepseek-v4.1-flash",
+      "revision": 40,
+      "tokens": 11790,
+      "tool": "all"
+    }
+  ],
+  "tools=off,cost=on,models=off,history=2026-10-21": [
+    {
+      "breakdown": {
+        "cacheRead": 5000,
+        "cacheWrite": 0,
+        "input": 6400,
+        "output": 390,
+        "reasoning": 0
+      },
+      "costMicrousd": null,
+      "day": "2026-12-01",
+      "revision": 41,
+      "tokens": 11790,
+      "tool": "all"
+    }
+  ],
+  "tools=off,cost=on,models=off,history=none": [
+    {
+      "breakdown": {
+        "cacheRead": 5000,
+        "cacheWrite": 0,
+        "input": 6400,
+        "output": 390,
+        "reasoning": 0
+      },
+      "costMicrousd": null,
+      "day": "2026-12-01",
+      "revision": 42,
+      "tokens": 11790,
+      "tool": "all"
+    }
+  ],
+  "tools=off,cost=on,models=on,history=2026-10-21": [
+    {
+      "breakdown": {
+        "cacheRead": 5000,
+        "cacheWrite": 0,
+        "input": 6400,
+        "output": 390,
+        "reasoning": 0
+      },
+      "costMicrousd": null,
+      "day": "2026-12-01",
+      "model": "deepseek-v4.1-flash",
+      "revision": 43,
+      "tokens": 11790,
+      "tool": "all"
+    }
+  ],
+  "tools=off,cost=on,models=on,history=none": [
+    {
+      "breakdown": {
+        "cacheRead": 5000,
+        "cacheWrite": 0,
+        "input": 6400,
+        "output": 390,
+        "reasoning": 0
+      },
+      "costMicrousd": null,
+      "day": "2026-12-01",
+      "model": "deepseek-v4.1-flash",
+      "revision": 44,
+      "tokens": 11790,
+      "tool": "all"
+    }
+  ],
+  "tools=on,cost=off,models=off,history=2026-10-21": [
+    {
+      "breakdown": {
+        "cacheRead": 5000,
+        "cacheWrite": 0,
+        "input": 6400,
+        "output": 390,
+        "reasoning": 0
+      },
+      "costMicrousd": null,
+      "day": "2026-12-01",
+      "revision": 45,
+      "tokens": 11790,
+      "tool": "freebuff"
+    }
+  ],
+  "tools=on,cost=off,models=off,history=none": [
+    {
+      "breakdown": {
+        "cacheRead": 5000,
+        "cacheWrite": 0,
+        "input": 6400,
+        "output": 390,
+        "reasoning": 0
+      },
+      "costMicrousd": null,
+      "day": "2026-12-01",
+      "revision": 46,
+      "tokens": 11790,
+      "tool": "freebuff"
+    }
+  ],
+  "tools=on,cost=off,models=on,history=2026-10-21": [
+    {
+      "breakdown": {
+        "cacheRead": 5000,
+        "cacheWrite": 0,
+        "input": 6400,
+        "output": 390,
+        "reasoning": 0
+      },
+      "costMicrousd": null,
+      "day": "2026-12-01",
+      "model": "deepseek-v4.1-flash",
+      "revision": 47,
+      "tokens": 11790,
+      "tool": "freebuff"
+    }
+  ],
+  "tools=on,cost=off,models=on,history=none": [
+    {
+      "breakdown": {
+        "cacheRead": 5000,
+        "cacheWrite": 0,
+        "input": 6400,
+        "output": 390,
+        "reasoning": 0
+      },
+      "costMicrousd": null,
+      "day": "2026-12-01",
+      "model": "deepseek-v4.1-flash",
+      "revision": 48,
+      "tokens": 11790,
+      "tool": "freebuff"
+    }
+  ],
+  "tools=on,cost=on,models=off,history=2026-10-21": [
+    {
+      "breakdown": {
+        "cacheRead": 5000,
+        "cacheWrite": 0,
+        "input": 6400,
+        "output": 390,
+        "reasoning": 0
+      },
+      "costMicrousd": null,
+      "day": "2026-12-01",
+      "revision": 49,
+      "tokens": 11790,
+      "tool": "freebuff"
+    }
+  ],
+  "tools=on,cost=on,models=off,history=none": [
+    {
+      "breakdown": {
+        "cacheRead": 5000,
+        "cacheWrite": 0,
+        "input": 6400,
+        "output": 390,
+        "reasoning": 0
+      },
+      "costMicrousd": null,
+      "day": "2026-12-01",
+      "revision": 50,
+      "tokens": 11790,
+      "tool": "freebuff"
+    }
+  ],
+  "tools=on,cost=on,models=on,history=2026-10-21": [
+    {
+      "breakdown": {
+        "cacheRead": 5000,
+        "cacheWrite": 0,
+        "input": 6400,
+        "output": 390,
+        "reasoning": 0
+      },
+      "costMicrousd": null,
+      "day": "2026-12-01",
+      "model": "deepseek-v4.1-flash",
+      "revision": 51,
+      "tokens": 11790,
+      "tool": "freebuff"
+    }
+  ],
+  "tools=on,cost=on,models=on,history=none": [
+    {
+      "breakdown": {
+        "cacheRead": 5000,
+        "cacheWrite": 0,
+        "input": 6400,
+        "output": 390,
+        "reasoning": 0
+      },
+      "costMicrousd": null,
+      "day": "2026-12-01",
+      "model": "deepseek-v4.1-flash",
+      "revision": 52,
+      "tokens": 11790,
+      "tool": "freebuff"
+    }
+  ]
+}

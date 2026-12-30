@@ -146,6 +146,49 @@
       "cache_read_input_token_cost_above_256k_tokens": 2.4e-7,
       "source": "https://www.alibabacloud.com/help/en/model-studio/model-pricing: International rates without thinking, up to and above 256K input tokens; cache reads at the implicit cache's 20% of input (https://www.alibabacloud.com/help/en/model-studio/context-cache). LiteLLM's dashscope/qwen-plus now holds only a tiered_pricing list, which the table does not read.",
       "checked": "2026-12-21"
+    },
+    "solar-pro4": {
+      "input_cost_per_token": 1.5e-7,
+      "output_cost_per_token": 6e-7,
+      "cache_read_input_token_cost": 3e-8,
+      "source": "upstage/solar-pro4 on https://openrouter.ai/api/v1/models",
+      "checked": "2026-12-29"
+    },
+    "solar-mini-4-5": {
+      "input_cost_per_token": 3e-8,
+      "output_cost_per_token": 1.2e-7,
+      "cache_read_input_token_cost": 3e-9,
+      "source": "upstage/solar-mini-4-5 on https://openrouter.ai/api/v1/models",
+      "checked": "2026-12-29"
+    },
+    "beam-1.0": {
+      "input_cost_per_token": 1.25e-7,
+      "output_cost_per_token": 4e-7,
+      "cache_read_input_token_cost": 1.5e-8,
+      "source": "reflection/beam-1.0-501b-a23b on https://openrouter.ai/api/v1/models",
+      "checked": "2026-12-29"
+    },
+    "nemotron-3.5-lightning": {
+      "input_cost_per_token": 5e-8,
+      "output_cost_per_token": 1.6e-7,
+      "cache_read_input_token_cost": 1e-8,
+      "source": "nvidia/nemotron-3.5-lightning on https://openrouter.ai/api/v1/models",
+      "checked": "2026-12-29"
+    },
+    "ling-3.1-flash": {
+      "input_cost_per_token": 4e-7,
+      "output_cost_per_token": 1.2e-6,
+      "cache_read_input_token_cost": 8e-8,
+      "source": "inclusionai/ling-3.1-flash on https://openrouter.ai/api/v1/models",
+      "checked": "2026-12-29"
+    },
+    "nemotron-3-nano-4b": {
+      "input_cost_per_token": 0,
+      "output_cost_per_token": 0,
+      "cache_read_input_token_cost": 0,
+      "cache_creation_input_token_cost": 0,
+      "source": "Open weights for local and edge devices that no inference provider serves (https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16), so it runs on the user's own computer",
+      "checked": "2026-12-29"
     }
   },
   "aliases": {
@@ -164,6 +207,13 @@
     "grok-4-fast-reasoning": {"to": "grok-4-fast", "source": "Grok 4 Fast with reasoning", "checked": "2026-10-26"},
     "grok-4-fast-non-reasoning": {"to": "grok-4-fast", "source": "Grok 4 Fast without reasoning", "checked": "2026-10-26"},
     "grok-4-1-fast-reasoning": {"to": "vertex_ai/xai/grok-4.1-fast-reasoning", "source": "LiteLLM commit 2590f641f5c8dca9127deed2a90dd44bc3cd05aa: preserved Grok 4.1 Fast Vertex rates under the corresponding provider-prefixed id", "checked": "2026-10-26"},
-    "grok-4-1-fast-non-reasoning": {"to": "vertex_ai/xai/grok-4.1-fast-non-reasoning", "source": "LiteLLM commit 2590f641f5c8dca9127deed2a90dd44bc3cd05aa: preserved Grok 4.1 Fast Vertex rates under the corresponding provider-prefixed id", "checked": "2026-10-26"}
+    "grok-4-1-fast-non-reasoning": {"to": "vertex_ai/xai/grok-4.1-fast-non-reasoning", "source": "LiteLLM commit 2590f641f5c8dca9127deed2a90dd44bc3cd05aa: preserved Grok 4.1 Fast Vertex rates under the corresponding provider-prefixed id", "checked": "2026-10-26"},
+    "gemini-4-helium": {"to": "gemini/gemini-helium", "source": "Gemini Helium's other id (https://github.com/openclaw/openclaw/blob/main/docs/providers/google.md)", "checked": "2026-12-29"},
+    "gemini-3.8-flash-n": {"to": "gemini/gemini-3.8-flash", "source": "Antigravity's variant of Gemini 3.8 Flash; Google publishes one rate for it", "checked": "2026-12-29"},
+    "gemini-4-argon-trial": {"to": "gemini/gemini-4-argon", "source": "Antigravity's trial of Gemini 4 Argon, at Argon's API rate", "checked": "2026-12-29"},
+    "gemini-4-hydrogen-tiered": {"to": "gemini/gemini-4-hydrogen", "source": "Antigravity's Gemini 4 Hydrogen with an effort level (https://github.com/ccusage/ccusage/blob/main/docs/guide/antigravity/index.md)", "checked": "2026-12-29"},
+    "gemini-3-pro": {"to": "vertex_ai/gemini-3-pro-preview", "source": "Antigravity's name for Gemini 3 Pro Preview", "checked": "2026-12-29"},
+    "kimi-k2.5:cloud": {"to": "moonshot/kimi-k2.5", "source": "Ollama's cloud tag for Kimi K2.5, which Ollama no longer prices; Moonshot's rate", "checked": "2026-12-29"},
+    "solar-mini4": {"to": "solar-mini-4-5", "source": "Freebuff serves Solar Mini 4.5 under this id since 2026-12-03", "checked": "2026-12-29"}
   }
 }

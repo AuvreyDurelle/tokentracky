@@ -45,6 +45,7 @@ pub enum ToolId {
     Goose,
     Grok,
     Antigravity,
+    Freebuff,
 }
 /// Every tool, in display order (`TOOL_IDS` in TypeScript).
 pub const TOOL_IDS: &[ToolId] = &[
@@ -79,6 +80,7 @@ pub const TOOL_IDS: &[ToolId] = &[
     ToolId::Goose,
     ToolId::Grok,
     ToolId::Antigravity,
+    ToolId::Freebuff,
 ];
 impl ToolId {
     /// Display name (`TOOL_NAMES` in TypeScript).
@@ -115,6 +117,7 @@ impl ToolId {
             Self::Goose => "Goose",
             Self::Grok => "Grok Build",
             Self::Antigravity => "Antigravity",
+            Self::Freebuff => "Freebuff Desktop",
         }
     }
     /// Its JSON id.
@@ -151,6 +154,7 @@ impl ToolId {
             Self::Goose => "goose",
             Self::Grok => "grok",
             Self::Antigravity => "antigravity",
+            Self::Freebuff => "freebuff",
         }
     }
 }

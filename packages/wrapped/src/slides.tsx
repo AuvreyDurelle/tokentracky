@@ -8,7 +8,7 @@ export const TOOL_COLORS: Record<ToolId, string> = {
   claude: '#d97757', codex: '#e6e6e9', cursor: '#9a9ea5', gemini: '#4c8df6', cline: '#2dd4bf', roo: '#f472b6', kilo: '#f5c84c', opencode: '#a78bfa', everycode: '#fb923c',
   mimo: '#a3e635', dumate: '#22d3ee', pi: '#e879f9', omp: '#ffb4a2', omo: '#4ade80', primeagent: '#c8a27a', minimax: '#ff8386', codebuddy: '#93c5fd', kimi: '#cfc6ff',
   commandcode: '#8b9b5a', deepseek: '#06aac7', lmstudio: '#e4e98a', copilot: '#86efac', unsloth: '#bba500', zcode: '#f0abfc', zed: '#67e8f9', openclaw: '#d946ef',
-  reasonix: '#b4a7d6', hermes: '#30a100', goose: '#b5cbb4', grok: '#e5484d', antigravity: '#7dd3a8',
+  reasonix: '#b4a7d6', hermes: '#30a100', goose: '#b5cbb4', grok: '#e5484d', antigravity: '#7dd3a8', freebuff: '#ff5fa2',
 };
 const toolName = (tool: ToolId) => TOOL_NAMES[tool] ?? tool;
 const TIERS = ['', 'Bronze', 'Silver', 'Gold', 'Diamond'];

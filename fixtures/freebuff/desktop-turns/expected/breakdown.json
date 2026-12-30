@@ -1,0 +1,100 @@
+[
+  {
+    "breakdown": {
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "input": 100,
+      "output": 10,
+      "reasoning": 0
+    },
+    "costMicrousd": null,
+    "day": "2026-11-01",
+    "model": "mimo-v2.6-flash",
+    "tokens": 110,
+    "tool": "freebuff"
+  },
+  {
+    "breakdown": {
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "input": 1000,
+      "output": 50,
+      "reasoning": 0
+    },
+    "costMicrousd": null,
+    "day": "2026-11-20",
+    "model": "anthropic/claude-sonnet-4-5",
+    "tokens": 1050,
+    "tool": "freebuff"
+  },
+  {
+    "breakdown": {
+      "cacheRead": 11000,
+      "cacheWrite": 0,
+      "input": 6000,
+      "output": 660,
+      "reasoning": 200
+    },
+    "costMicrousd": null,
+    "day": "2026-11-20",
+    "model": "deepseek-v4.1-flash",
+    "tokens": 17660,
+    "tool": "freebuff"
+  },
+  {
+    "breakdown": {
+      "cacheRead": 100,
+      "cacheWrite": 0,
+      "input": 400,
+      "output": 25,
+      "reasoning": 0
+    },
+    "costMicrousd": null,
+    "day": "2026-11-20",
+    "model": "deepseek/deepseek-v4-flash",
+    "tokens": 525,
+    "tool": "freebuff"
+  },
+  {
+    "breakdown": {
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "input": 700,
+      "output": 7,
+      "reasoning": 0
+    },
+    "costMicrousd": null,
+    "day": "2026-11-20",
+    "model": "unknown",
+    "tokens": 707,
+    "tool": "freebuff"
+  },
+  {
+    "breakdown": {
+      "cacheRead": 500,
+      "cacheWrite": 0,
+      "input": 1500,
+      "output": 300,
+      "reasoning": 0
+    },
+    "costMicrousd": null,
+    "day": "2026-11-20",
+    "model": "upstage/solar-pro4",
+    "tokens": 2300,
+    "tool": "freebuff"
+  },
+  {
+    "breakdown": {
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "input": 200,
+      "output": 20,
+      "reasoning": 0
+    },
+    "costMicrousd": null,
+    "day": "2026-11-21",
+    "model": "deepseek-v4.1-flash",
+    "tokens": 220,
+    "tool": "freebuff"
+  }
+]

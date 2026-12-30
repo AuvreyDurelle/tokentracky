@@ -1,0 +1,21 @@
+[
+  {
+    "breakdown": {
+      "cacheRead": 5000,
+      "cacheWrite": 0,
+      "input": 6400,
+      "output": 390,
+      "reasoning": 0
+    },
+    "costMicrousd": null,
+    "daily": [
+      {
+        "day": "2026-12-01",
+        "tokens": 11790
+      }
+    ],
+    "name": "/work/app",
+    "sessions": 3,
+    "tokens": 11790
+  }
+]

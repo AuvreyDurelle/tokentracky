@@ -1,0 +1,12 @@
+PRAGMA journal_mode=WAL;
+PRAGMA foreign_keys=OFF;
+BEGIN TRANSACTION;
+CREATE TABLE threads (id TEXT PRIMARY KEY, project_id TEXT NOT NULL, project_path TEXT NOT NULL, title TEXT NOT NULL DEFAULT 'New thread', harness_id TEXT NOT NULL, model TEXT, world_snapshot TEXT, harness_state TEXT, fork_source_thread_id TEXT, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL);
+CREATE TABLE messages (seq INTEGER PRIMARY KEY AUTOINCREMENT, thread_id TEXT NOT NULL, role TEXT NOT NULL, parts_json TEXT NOT NULL DEFAULT '[]', attachments_json TEXT NOT NULL DEFAULT '[]', metrics_json TEXT NOT NULL DEFAULT '{}', request_id TEXT, ts INTEGER NOT NULL);
+INSERT INTO threads VALUES('t-1','p1','/work/app','PRIVATE_TITLE','codebuff','m-8db1ccbba6',NULL,NULL,NULL,1792483200000,1796112000000);
+INSERT INTO threads VALUES('t-2','p1','/work/app','PRIVATE_TITLE','codebuff','m-8db1ccbba6',NULL,NULL,NULL,1792483200000,1796112000000);
+INSERT INTO messages VALUES(1,'t-1','assistant','[{"kind":"text","text":"PRIVATE_TEXT"}]','[]','{"context": {"usedTokens": 999999}, "usage": {"inputTokens": 3000, "cachedInputTokens": 0, "outputTokens": 100, "totalTokens": 3100}, "costUsd": 0, "usageIncomplete": 1}',NULL,1796115600000);
+INSERT INTO messages VALUES(2,'t-2','assistant','[{"kind":"text","text":"PRIVATE_TEXT"}]','[]','{"context": {"usedTokens": 999999}, "usage": {"inputTokens": 400, "cachedInputTokens": 0, "outputTokens": 40, "totalTokens": 440}, "costUsd": 0, "usageIncomplete": 0}',NULL,1796119200000);
+INSERT INTO threads VALUES('t-3','p1','/work/app','PRIVATE_TITLE','codebuff','m-8db1ccbba6',NULL,NULL,'t-1',1792483200000,1796112000000);
+INSERT INTO messages VALUES(3,'t-3','assistant','[{"kind":"text","text":"PRIVATE_TEXT"}]','[]','{"context": {"usedTokens": 999999}, "usage": {"inputTokens": 3000, "cachedInputTokens": 0, "outputTokens": 100, "totalTokens": 3100}, "costUsd": 0, "usageIncomplete": 1}',NULL,1796115600000);
+COMMIT;

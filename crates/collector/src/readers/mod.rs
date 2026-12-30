@@ -39,6 +39,7 @@ mod copilot;
 mod deepseek;
 mod dumate;
 mod everycode;
+mod freebuff;
 mod goose;
 mod grok;
 mod hermes;

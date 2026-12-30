@@ -1,0 +1,10 @@
+{
+  "freebuff:app-0001/desktop-v2.db": {
+    "diagnostics": [
+      "invalid_counters"
+    ]
+  },
+  "freebuff:site-0002/desktop-v2.db": {
+    "diagnostics": []
+  }
+}

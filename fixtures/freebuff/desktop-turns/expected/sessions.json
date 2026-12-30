@@ -1,0 +1,143 @@
+[
+  {
+    "breakdown": {
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "input": 300,
+      "output": 30,
+      "reasoning": 0
+    },
+    "costMicrousd": null,
+    "id": "t-renamed",
+    "lastUsedAt": "2026-11-21T12:00:00.000Z",
+    "model": "deepseek-v4.1-flash",
+    "models": [
+      "deepseek-v4.1-flash",
+      "mimo-v2.6-flash"
+    ],
+    "project": "/work/app",
+    "startedAt": "2026-11-01T12:00:00.000Z",
+    "tokens": 330,
+    "tool": "freebuff"
+  },
+  {
+    "breakdown": {
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "input": 700,
+      "output": 7,
+      "reasoning": 0
+    },
+    "costMicrousd": null,
+    "id": "t-handle",
+    "lastUsedAt": "2026-11-20T11:01:00.000Z",
+    "model": "unknown",
+    "models": [
+      "unknown"
+    ],
+    "project": "/work/app",
+    "startedAt": "2026-11-20T11:00:00.000Z",
+    "tokens": 707,
+    "tool": "freebuff"
+  },
+  {
+    "breakdown": {
+      "cacheRead": 3000,
+      "cacheWrite": 0,
+      "input": 1000,
+      "output": 60,
+      "reasoning": 0
+    },
+    "costMicrousd": null,
+    "id": "t-fork",
+    "lastUsedAt": "2026-11-20T11:00:00.000Z",
+    "model": "deepseek-v4.1-flash",
+    "models": [
+      "deepseek-v4.1-flash"
+    ],
+    "project": "/work/app",
+    "startedAt": "2026-11-20T11:00:00.000Z",
+    "tokens": 4060,
+    "tool": "freebuff"
+  },
+  {
+    "breakdown": {
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "input": 1000,
+      "output": 50,
+      "reasoning": 0
+    },
+    "costMicrousd": null,
+    "id": "t-byok",
+    "lastUsedAt": "2026-11-20T10:02:00.000Z",
+    "model": "anthropic/claude-sonnet-4-5",
+    "models": [
+      "anthropic/claude-sonnet-4-5"
+    ],
+    "project": "/work/app",
+    "startedAt": "2026-11-20T10:00:00.000Z",
+    "tokens": 1050,
+    "tool": "freebuff"
+  },
+  {
+    "breakdown": {
+      "cacheRead": 500,
+      "cacheWrite": 0,
+      "input": 1500,
+      "output": 300,
+      "reasoning": 0
+    },
+    "costMicrousd": null,
+    "id": "t-snapshot",
+    "lastUsedAt": "2026-11-20T10:00:00.000Z",
+    "model": "upstage/solar-pro4",
+    "models": [
+      "upstage/solar-pro4"
+    ],
+    "project": "/work/app",
+    "startedAt": "2026-11-20T10:00:00.000Z",
+    "tokens": 2300,
+    "tool": "freebuff"
+  },
+  {
+    "breakdown": {
+      "cacheRead": 8000,
+      "cacheWrite": 0,
+      "input": 5000,
+      "output": 600,
+      "reasoning": 200
+    },
+    "costMicrousd": null,
+    "id": "t-key",
+    "lastUsedAt": "2026-11-20T09:05:00.000Z",
+    "model": "deepseek-v4.1-flash",
+    "models": [
+      "deepseek-v4.1-flash"
+    ],
+    "project": "/work/app",
+    "startedAt": "2026-11-20T09:00:00.000Z",
+    "tokens": 13600,
+    "tool": "freebuff"
+  },
+  {
+    "breakdown": {
+      "cacheRead": 100,
+      "cacheWrite": 0,
+      "input": 400,
+      "output": 25,
+      "reasoning": 0
+    },
+    "costMicrousd": null,
+    "id": "t-other",
+    "lastUsedAt": "2026-11-20T09:00:10.000Z",
+    "model": "deepseek/deepseek-v4-flash",
+    "models": [
+      "deepseek/deepseek-v4-flash"
+    ],
+    "project": "/work/site",
+    "startedAt": "2026-11-20T09:00:00.000Z",
+    "tokens": 525,
+    "tool": "freebuff"
+  }
+]

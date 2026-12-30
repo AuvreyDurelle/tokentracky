@@ -225,6 +225,14 @@ pub fn default_source_paths(env: impl Fn(&str) -> Option<String>, home: &Path) -
             .chain([join(home, &[".t3", "userdata", "providers", "antigravity"])])
             .collect(),
         ),
+        // Only the projects: the folder above them holds the app's sign-in.
+        (
+            ToolId::Freebuff,
+            vec![join(
+                or("XDG_CONFIG_HOME", join(home, &[".config"])),
+                &["freebuff-desktop", "projects"],
+            )],
+        ),
     ]
 }
 
