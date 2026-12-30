@@ -208,40 +208,12 @@
     "grok-4-fast-non-reasoning": {"to": "grok-4-fast", "source": "Grok 4 Fast without reasoning", "checked": "2026-10-26"},
     "grok-4-1-fast-reasoning": {"to": "vertex_ai/xai/grok-4.1-fast-reasoning", "source": "LiteLLM commit 2590f641f5c8dca9127deed2a90dd44bc3cd05aa: preserved Grok 4.1 Fast Vertex rates under the corresponding provider-prefixed id", "checked": "2026-10-26"},
     "grok-4-1-fast-non-reasoning": {"to": "vertex_ai/xai/grok-4.1-fast-non-reasoning", "source": "LiteLLM commit 2590f641f5c8dca9127deed2a90dd44bc3cd05aa: preserved Grok 4.1 Fast Vertex rates under the corresponding provider-prefixed id", "checked": "2026-10-26"},
-    "gemini-4-helium": {
-      "to": "gemini/gemini-helium",
-      "source": "Gemini Helium's other id (https://docs.openclaw.ai/providers/google)",
-      "checked": "2026-12-29"
-    },
-    "gemini-3.8-flash-n": {
-      "to": "gemini/gemini-3.8-flash",
-      "source": "Antigravity's variant of Gemini 3.8 Flash; Google publishes one rate for it",
-      "checked": "2026-12-29"
-    },
-    "gemini-4-argon-trial": {
-      "to": "gemini/gemini-4-argon",
-      "source": "Antigravity's trial of Gemini 4 Argon, at Argon's API rate",
-      "checked": "2026-12-29"
-    },
-    "gemini-4-hydrogen-tiered": {
-      "to": "gemini/gemini-4-hydrogen",
-      "source": "Antigravity's Gemini 4 Hydrogen with an effort level (https://github.com/ccusage/ccusage/blob/main/docs/guide/antigravity/index.md)",
-      "checked": "2026-12-29"
-    },
-    "gemini-3-pro": {
-      "to": "vertex_ai/gemini-3-pro-preview",
-      "source": "Antigravity's name for Gemini 3 Pro Preview",
-      "checked": "2026-12-29"
-    },
-    "kimi-k2.5:cloud": {
-      "to": "moonshot/kimi-k2.5",
-      "source": "Ollama's cloud tag for Kimi K2.5, which Ollama no longer prices; Moonshot's rate",
-      "checked": "2026-12-29"
-    },
-    "solar-mini4": {
-      "to": "solar-mini-4-5",
-      "source": "Freebuff serves Solar Mini 4.5 under this id since 2026-12-03",
-      "checked": "2026-12-29"
-    }
+    "gemini-4-helium": {"to": "gemini/gemini-helium", "source": "Gemini Helium's other id (https://github.com/openclaw/openclaw/blob/main/docs/providers/google.md)", "checked": "2026-12-29"},
+    "gemini-3.8-flash-n": {"to": "gemini/gemini-3.8-flash", "source": "Antigravity's variant of Gemini 3.8 Flash; Google publishes one rate for it", "checked": "2026-12-29"},
+    "gemini-4-argon-trial": {"to": "gemini/gemini-4-argon", "source": "Antigravity's trial of Gemini 4 Argon, at Argon's API rate", "checked": "2026-12-29"},
+    "gemini-4-hydrogen-tiered": {"to": "gemini/gemini-4-hydrogen", "source": "Antigravity's Gemini 4 Hydrogen with an effort level (https://github.com/ccusage/ccusage/blob/main/docs/guide/antigravity/index.md)", "checked": "2026-12-29"},
+    "gemini-3-pro": {"to": "vertex_ai/gemini-3-pro-preview", "source": "Antigravity's name for Gemini 3 Pro Preview", "checked": "2026-12-29"},
+    "kimi-k2.5:cloud": {"to": "moonshot/kimi-k2.5", "source": "Ollama's cloud tag for Kimi K2.5, which Ollama no longer prices; Moonshot's rate", "checked": "2026-12-29"},
+    "solar-mini4": {"to": "solar-mini-4-5", "source": "Freebuff serves Solar Mini 4.5 under this id since 2026-12-03", "checked": "2026-12-29"}
   }
 }
