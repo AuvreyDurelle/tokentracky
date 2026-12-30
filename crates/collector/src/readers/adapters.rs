@@ -1,8 +1,8 @@
 //! Which files each tool's reader opens and how it reads them.
 use super::parser::{Counted, PENDING, ParserState, file_name, only, parent_name, parse_gemini_session, parse_json};
 use super::{
-    antigravity, cline, codebuddy, commandcode, copilot, deepseek, dumate, everycode, goose, grok, hermes, kimi,
-    lmstudio, mimo, openclaw, opencode, pi, roo, unsloth, zcode, zed,
+    antigravity, cline, codebuddy, commandcode, copilot, deepseek, dumate, everycode, freebuff, goose, grok, hermes,
+    kimi, lmstudio, mimo, openclaw, opencode, pi, roo, unsloth, zcode, zed,
 };
 use serde_json::{Map, Value};
 use std::collections::BTreeMap;
@@ -265,6 +265,7 @@ pub fn adapter(tool: ToolId) -> Option<&'static Adapter> {
         ToolId::Goose => goose::adapter(tool),
         ToolId::Grok => grok::adapter(tool),
         ToolId::Antigravity => antigravity::adapter(tool),
+        ToolId::Freebuff => freebuff::adapter(tool),
     }
 }
 pub fn is_supported(tool: ToolId) -> bool {

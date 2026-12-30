@@ -44,7 +44,7 @@ Logs are read where they are, databases read-only. Your usage stays on your comp
 <td width="33%" valign="top">
 
 **29 tools**<br/>
-Claude Code, Codex, Gemini CLI, GitHub Copilot, OpenCode, Cline, Grok Build and 22 more. History you already have counts the moment you join.
+Claude Code, Codex, Gemini CLI, GitHub Copilot, OpenCode, Cline, Grok Build and 23 more. History you already have counts the moment you join.
 
 </td>
 <td width="33%" valign="top">
@@ -193,7 +193,7 @@ Download the CLI for your system from the [latest release](https://github.com/Au
 
 ```mermaid
 flowchart LR
-    A["Your AI coding tools<br/>Claude Code · Codex · Gemini CLI · Copilot<br/>OpenCode · Cline · Grok Build · 22 more"] -->|"their own usage logs,<br/>read in place"| B["Tokentracky<br/>app or CLI"]
+    A["Your AI coding tools<br/>Claude Code · Codex · Gemini CLI · Copilot<br/>OpenCode · Cline · Grok Build · 23 more"] -->|"their own usage logs,<br/>read in place"| B["Tokentracky<br/>app or CLI"]
     B --> C[("~/.tokentracky<br/>on your computer")]
     C --> D["Menu bar and dashboard<br/>(private)"]
     C -.->|"after you join:<br/>daily totals"| E[("tokentracky.com")]
@@ -237,9 +237,9 @@ While Claude Code is turned on, Tokentracky also reads Claude Code's own record 
 
 ## Supported tools
 
-Claude Code · Codex · Gemini CLI · Cline · Roo Code · Kilo Code · OpenCode · Every Code · Mimo Code · DuMate · pi · oh-my-pi · OmO · Prime Agent · MiniMax Code · CodeBuddy · Kimi Code · Command Code · DeepSeek Harness · LM Studio · GitHub Copilot · Unsloth Studio · ZCode · Zed Agent · OpenClaw · Hermes Agent · Goose · Grok Build · Antigravity
+Claude Code · Codex · Gemini CLI · Cline · Roo Code · Kilo Code · OpenCode · Every Code · Mimo Code · DuMate · pi · oh-my-pi · OmO · Prime Agent · MiniMax Code · CodeBuddy · Kimi Code · Command Code · DeepSeek Harness · LM Studio · GitHub Copilot · Unsloth Studio · ZCode · Zed Agent · OpenClaw · Hermes Agent · Goose · Grok Build · Antigravity · Freebuff Desktop
 
-Cursor (no verified local usage format) and Reasonix are not read yet. Claude.ai and ChatGPT website conversations are not included. Missing a tool? [Open an issue](https://github.com/AuvreyDurelle/tokentracky/issues/new).
+Cursor (no verified local usage format) and Reasonix are not read yet, nor is the Freebuff CLI, which records no token usage. Claude.ai and ChatGPT website conversations are not included. Missing a tool? [Open an issue](https://github.com/AuvreyDurelle/tokentracky/issues/new).
 
 <details>
 <summary><b>Where each tool's records are read, and what they contain</b></summary>
@@ -281,6 +281,7 @@ The columns match `SourceStatus.capabilities`; a test keeps them in step.
 | Goose | `~/.local/share/goose/sessions/sessions.db` (opened read-only): one record per model request, and for sessions from before Goose kept those, the growth of their running totals, dated when the session was last updated (coarse) | Yes | Yes | No | No | No |
 | Grok Build | `~/.grok/sessions/<project>/<session>/updates.jsonl`: each completed prompt's usage by model, with the cost xAI billed for it; prompts Grok recorded no usage for (most were cancelled) are not counted, and the session's conversation files are never opened | Yes | Yes | Yes | Yes | No |
 | Antigravity | `~/.gemini/antigravity`, `antigravity-ide`, `antigravity-insiders` and `antigravity-cli`, and T3 Code's `~/.t3/userdata/providers/antigravity`: each conversation's `brain/<id>/.system_generated/logs/transcript.jsonl`, with the usage Antigravity recorded in `conversations/<id>.db` (opened read-only) where it did. Turns it recorded none for are estimated from the transcript's text, a token per CJK character or per four others, as TokenTracker does; the text is counted and dropped. Encrypted `conversations/*.pb` files are never opened | Yes | Yes | No | No | No |
+| Freebuff Desktop | `~/.config/freebuff-desktop/projects/<project>/desktop-v2.db` (opened read-only): the usage of each turn of Freebuff's own agent, a forked chat's copied turns counted once. Its Claude Code and Codex tabs are left to those tools' own logs, and turns run in Freebuff's cloud are not counted. Some installs keep the database in the project's `.freebuff` folder; choose that folder to read it | Yes | Yes | Yes | No | No |
 
 **Projects** is the folder a session ran in; it stays on this computer and is never uploaded. Gemini CLI records only a hash of the project folder, so its usage has no project; classic Cline extension tasks do not record one either. **Reported cost** is No for every tool but Grok Build: costs a tool writes into its logs are ignored, and estimated cost comes from the price table whenever the model is known. Grok Build records what xAI billed for each prompt, every long-context rate included; that cost is kept, and the table (xAI's Grok API rates) prices only prompts Grok marks partial or incomplete.
 

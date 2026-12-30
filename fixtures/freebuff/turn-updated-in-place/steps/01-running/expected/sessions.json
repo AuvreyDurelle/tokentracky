@@ -1,0 +1,42 @@
+[
+  {
+    "breakdown": {
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "input": 400,
+      "output": 40,
+      "reasoning": 0
+    },
+    "costMicrousd": null,
+    "id": "t-2",
+    "lastUsedAt": "2026-12-01T10:00:00.000Z",
+    "model": "deepseek-v4.1-flash",
+    "models": [
+      "deepseek-v4.1-flash"
+    ],
+    "project": "/work/app",
+    "startedAt": "2026-12-01T10:00:00.000Z",
+    "tokens": 440,
+    "tool": "freebuff"
+  },
+  {
+    "breakdown": {
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "input": 3000,
+      "output": 100,
+      "reasoning": 0
+    },
+    "costMicrousd": null,
+    "id": "t-1",
+    "lastUsedAt": "2026-12-01T09:00:00.000Z",
+    "model": "deepseek-v4.1-flash",
+    "models": [
+      "deepseek-v4.1-flash"
+    ],
+    "project": "/work/app",
+    "startedAt": "2026-12-01T09:00:00.000Z",
+    "tokens": 3100,
+    "tool": "freebuff"
+  }
+]

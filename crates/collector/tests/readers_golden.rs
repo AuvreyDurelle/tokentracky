@@ -214,6 +214,7 @@ fn document_and_database_readers_give_the_golden_events_and_diagnostics() {
         (ToolId::Unsloth, &["database"]),
         (ToolId::OpenClaw, &["database", "document"]),
         (ToolId::Antigravity, &["document"]),
+        (ToolId::Freebuff, &["database"]),
     ];
     if std::env::var_os("TOKENTRACKY_CASES").is_none() {
         assert_eq!(

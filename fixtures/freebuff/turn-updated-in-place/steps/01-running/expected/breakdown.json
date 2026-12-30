@@ -1,0 +1,16 @@
+[
+  {
+    "breakdown": {
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "input": 3400,
+      "output": 140,
+      "reasoning": 0
+    },
+    "costMicrousd": null,
+    "day": "2026-12-01",
+    "model": "deepseek-v4.1-flash",
+    "tokens": 3540,
+    "tool": "freebuff"
+  }
+]
